@@ -1,6 +1,7 @@
 import { text } from './glyphs.ts'
-import { patrolCar, trafficLight, zebra } from './props.ts'
-import { cloud, hills, sky, snap, SUNSET, sun, type Painter } from './sky.ts'
+import { patrolCar, trafficLight } from './props-street.ts'
+import { zebra } from './props.ts'
+import { evening, snap, type Painter } from './sky.ts'
 import { building, road, sidewalk } from './street.ts'
 
 /** A blue sign with the word POLICE and a lamp on top. */
@@ -18,14 +19,10 @@ function policeSign(p: Painter, x: number, y: number) {
 
 /** The busy street with a patrol car, a crossing and a traffic light. */
 export function policeStreet(p: Painter) {
-  sky(p, SUNSET)
-  sun(p, 150, 100, 20)
-  cloud(p, 40, 24, [[0, 0, 20, 5], [14, -4, 12, 6], [30, 1, 18, 4]])
-  cloud(p, 200, 40, [[0, 0, 24, 3], [-14, 1, 14, 2]])
-  hills(p, {
-    base: 30, slow: [8, 37, 2], fast: [3, 13, 1],
-    color: '#7a3668', edge: '#c4607a', edgeH: 2, marks: '#64306e',
-  })
+  evening(p, [150, 100, 20], [
+    [40, 24, [[0, 0, 20, 5], [14, -4, 12, 6], [30, 1, 18, 4]]],
+    [200, 40, [[0, 0, 24, 3], [-14, 1, 14, 2]]],
+  ])
   building(p, 0, 74, 108, false, 1)
   building(p, 74, 40, 70, true, 2)
   building(p, 200, 44, 56, true, 0)

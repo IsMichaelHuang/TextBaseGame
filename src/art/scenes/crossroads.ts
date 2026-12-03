@@ -1,6 +1,7 @@
-import { signpost, zebra } from './props.ts'
-import { cloud, hills, sky, snap, SUNSET, sun, type Painter } from './sky.ts'
-import { building, palm, sidewalk, WINDOW_LIT } from './street.ts'
+import { signpost } from './props-street.ts'
+import { zebra } from './props.ts'
+import { evening, snap, type Painter } from './sky.ts'
+import { BOTTOM, building, palm, sidewalk, WINDOW_LIT } from './street.ts'
 
 /** A tall water tower on a roof. */
 function tower(p: Painter, x: number, y: number) {
@@ -16,20 +17,16 @@ function tower(p: Painter, x: number, y: number) {
 /** A street corner. Streets leave to the left, the right and ahead. */
 export function crossroads(p: Painter) {
   const R = snap(p)
-  sky(p, SUNSET)
-  sun(p, 160, 108, 20)
-  cloud(p, 30, 22, [[0, 0, 22, 5], [16, -4, 12, 6], [32, 1, 18, 4]])
-  cloud(p, 188, 30, [[0, 0, 24, 4], [-14, 1, 14, 3]])
-  hills(p, {
-    base: 30, slow: [8, 37, 2], fast: [3, 13, 1],
-    color: '#7a3668', edge: '#c4607a', edgeH: 2, marks: '#64306e',
-  })
+  evening(p, [160, 108, 20], [
+    [30, 22, [[0, 0, 22, 5], [16, -4, 12, 6], [32, 1, 18, 4]]],
+    [188, 30, [[0, 0, 24, 4], [-14, 1, 14, 3]]],
+  ])
   // The street ahead goes to the sun. Small dark buildings line it.
   building(p, 108, 22, 34, true, 1)
   building(p, 128, 16, 24, true, 2)
   building(p, 180, 22, 30, true, 3)
   building(p, 198, 18, 40, true, 0)
-  for (let y = 118; y < 134; y++) {
+  for (let y = 118; y < BOTTOM; y++) {
     const half = (4 + (y - 118) * 2.2) | 0
     R(160 - half, y, half * 2, 1, '#352848')
     R(160 - half, y, 1, 1, '#64486c')

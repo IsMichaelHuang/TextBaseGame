@@ -1,8 +1,8 @@
 import { bigText, type Face } from './lettering.ts'
-import { blob, walkStar } from './props.ts'
-import { cloud, hills, sky, snap, SUNSET, sun, type Painter } from './sky.ts'
+import { blob } from './props.ts'
+import { evening, snap, type Painter } from './sky.ts'
 import {
-  building, LIGHT, OUTLINE, road, sidewalk, WINDOW_LIT,
+  BOTTOM, building, LIGHT, OUTLINE, road, sidewalk, WINDOW_LIT,
 } from './street.ts'
 
 const PINK: Face = ['#c9283c', '#ff7c9c', '#ffd0dc']
@@ -38,7 +38,7 @@ function marquee(p: Painter, x: number, y: number, w: number, h: number) {
     R(x - 2, q, 2, 3, q % 14 ? WINDOW_LIT : LIGHT)
     R(x + w, q, 2, 3, q % 14 ? LIGHT : WINDOW_LIT)
   }
-  bigText(p, 'DEMI LIVE', x + 10, y + 7, 3, PINK, false, false)
+  bigText(p, 'DEMI LIVE', x + 10, y + 7, 3, { face: PINK, shadow: false })
 }
 
 /** A swirl of frozen yogurt in a cone. */
@@ -61,15 +61,11 @@ function swirl(p: Painter, x: number, y: number) {
 /** The old theater and the frozen yogurt shop. */
 export function downtown(p: Painter) {
   const R = snap(p)
-  sky(p, SUNSET)
-  sun(p, 252, 92, 24)
-  cloud(p, 60, 8, [[0, 0, 20, 5], [14, -4, 12, 6], [30, 1, 18, 4]])
-  hills(p, {
-    base: 30, slow: [8, 37, 2], fast: [3, 13, 1],
-    color: '#7a3668', edge: '#c4607a', edgeH: 2, marks: '#64306e',
-  })
+  evening(p, [252, 92, 24], [
+    [60, 8, [[0, 0, 20, 5], [14, -4, 12, 6], [30, 1, 18, 4]]],
+  ])
   building(p, 206, 30, 90, true, 1)
-  R(0, 20, 214, 114, '#6a3448')
+  R(0, 20, 214, BOTTOM - 20, '#6a3448')
   R(0, 20, 214, 4, '#e09068')
   R(0, 24, 214, 3, '#4a2438')
   R(0, 27, 6, 107, '#8a4658')
@@ -98,7 +94,7 @@ export function downtown(p: Painter) {
   swirl(p, 296, 46)
   R(236, 84, 70, 18, OUTLINE)
   R(237, 85, 68, 16, '#fff0f4')
-  bigText(p, 'FROYO', 245, 87, 2, ROSE, false, false)
+  bigText(p, 'FROYO', 242, 86, 2, { face: ROSE, shadow: false })
   for (let q = 214; q < 320; q += 10) {
     R(q, 104, 5, 7, '#e0407c')
     R(q + 5, 104, 5, 7, '#fffbe8')
@@ -107,7 +103,6 @@ export function downtown(p: Painter) {
   R(240, 114, 44, 5, LIGHT)
   R(290, 112, 20, 22, '#7d4634')
   R(293, 115, 14, 8, WINDOW_LIT)
-  sidewalk(p, [])
+  sidewalk(p, [10, 56, 160, 250, 292])
   road(p)
-  for (const x of [8, 66, 160, 236, 290]) walkStar(p, x, 149)
 }

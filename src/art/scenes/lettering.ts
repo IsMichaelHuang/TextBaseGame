@@ -6,6 +6,12 @@ import { OUTLINE } from './street.ts'
 export type Face = readonly [string, string, string]
 export const GOLD: Face = ['#a8691e', '#f0b42c', '#fff08a']
 
+export interface LetterOptions {
+  face?: Face
+  smooth?: boolean
+  shadow?: boolean
+}
+
 /**
  * Big letters with a dark outline and a hard shadow. A smooth letter has
  * 10 by 14 dots, a plain one 5 by 7. The size s is the size of a dot.
@@ -17,9 +23,7 @@ export function bigText(
   x: number,
   y: number,
   s: number,
-  face: Face = GOLD,
-  smooth = false,
-  shadow = true,
+  { face = GOLD, smooth = false, shadow = true }: LetterOptions = {},
 ) {
   const R = snap(p)
   const pitch = smooth ? 12 : 6

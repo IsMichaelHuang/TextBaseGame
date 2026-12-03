@@ -85,3 +85,24 @@ export function hills(p: Painter, s: HillShape) {
     if (s.marks && (x * 7 + h) % 5 === 0) R(x, 140 - h, 1, 5, s.marks)
   }
 }
+
+/** The clouds of an evening: [x, y, puffs] each. */
+export type Clouds = [number, number, Puffs][]
+
+/**
+ * The evening behind most streets: sky, a low sun, clouds and one line of
+ * hills that ends at row 134. The sun is [x, y, radius].
+ */
+export function evening(
+  p: Painter,
+  at: [number, number, number],
+  clouds: Clouds,
+) {
+  sky(p, SUNSET)
+  sun(p, ...at)
+  clouds.forEach(([x, y, puffs]) => cloud(p, x, y, puffs))
+  hills(p, {
+    base: 30, slow: [8, 37, 2], fast: [3, 13, 1],
+    color: '#7a3668', edge: '#c4607a', edgeH: 2, marks: '#64306e',
+  })
+}

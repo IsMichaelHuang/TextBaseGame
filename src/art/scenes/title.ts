@@ -1,24 +1,25 @@
-import { OUTLINE, palm } from './street.ts'
+import { BOTTOM, OUTLINE, palm } from './street.ts'
 import { cloud, hills, sky, SUNSET, sun, snap, type Painter } from './sky.ts'
-import { text } from './glyphs.ts'
-import { bigText } from './lettering.ts'
+import { bigText, type Face } from './lettering.ts'
+
+const WHITE: Face = ['#9a96b8', '#fffbe8', '#ffffff']
 
 /** The HOLLYWOOD sign on its posts. */
 function sign(p: Painter) {
   const R = snap(p)
-  for (let x = 152; x < 292; x += 16) {
-    R(x, 107, 3, 31, '#64306e')
-    R(x + 8, 107, 2, 31, '#44205a')
+  for (let x = 132; x < 280; x += 18) {
+    R(x, 106, 3, 32, '#64306e')
+    R(x + 8, 106, 2, 32, '#44205a')
   }
-  R(150, 105, 142, 2, '#64306e')
-  text(p, 'HOLLYWOOD', 150, 85, 4, '#fffbe8', '#4c2450')
+  R(128, 104, 156, 2, '#64306e')
+  bigText(p, 'HOLLYWOOD', 126, 83, 3, { face: WHITE })
 }
 
 /** Lights of a city at night, with streets that fan out from a point. */
 function city(p: Painter) {
   const R = snap(p)
-  R(0, 134, 320, 46, '#1e1236')
-  R(0, 134, 320, 1, '#44205a')
+  R(0, BOTTOM, 320, 46, '#1e1236')
+  R(0, BOTTOM, 320, 1, '#44205a')
   for (let y = 136; y < 164; y += 2)
     for (let a = -14; a <= 14; a++) {
       const x = 170 + a * (y - 128) * 0.9
@@ -67,6 +68,6 @@ export function title(p: Painter) {
   palm(p, 22, 30, 1, 170, 1.5)
   palm(p, 298, 38, -1, 170, 1.5)
   lookout(p)
-  bigText(p, 'JOB', 109, 2, 3, undefined, true)
-  bigText(p, 'INTERVIEW', 54, 48, 2, undefined, true)
+  bigText(p, 'JOB', 109, 2, 3, { smooth: true })
+  bigText(p, 'INTERVIEW', 54, 48, 2, { smooth: true })
 }
