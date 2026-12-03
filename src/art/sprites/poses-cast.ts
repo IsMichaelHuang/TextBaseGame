@@ -275,13 +275,38 @@ const managerBase = (arm: Part, head: Part) =>
   )
 
 function managerNod(): SpriteDef {
-  const thumb = part([
-    limb('red', [13.5, 29, 3.8], [12, 38, 3.3]),
-    limb('red', [12, 38, 3.3], [16, 38, 3]),
-    hand('fair', 19.5, 38, 4.2),
-    limb('fair', [19.5, 35, 2.1], [19.5, 27.5, 1.8], FLAT),
-  ])
-  return def(52, managerBase(thumb, managerHead('friendly', 1, 2)))
+  // The clipboard hangs from the near hand. The far arm gives a thumbs up.
+  const ink = (x: number, y: number): Dot => [x, y, 3, 1, O]
+  const thumbsUp = part(
+    [
+      limb('red', [35, 29, 3.4], [44, 30, 3]),
+      limb('red', [44, 30, 3], [46.5, 30, 2.6]),
+      hand('fair', 50.5, 30, 4.2),
+      [
+        'polygon',
+        'fair',
+        [47, 27, 51, 27, 51, 23, 50, 22, 48, 22, 47, 23],
+        { flat: 1 },
+      ],
+    ],
+    [ink(51, 28), ink(51, 30), ink(51, 32)],
+  )
+  const hanging = shift(
+    part(manager.CLIPBOARD, manager.PAPER_LINES),
+    -22,
+    0,
+  )
+  return def(
+    58,
+    join(
+      part(manager.LEGS),
+      part(manager.BLAZER, manager.NAME_TAG),
+      hanging,
+      part(manager.NEAR_ARM),
+      thumbsUp,
+      managerHead('friendly', 1, 2),
+    ),
+  )
 }
 
 function managerShake(): SpriteDef {

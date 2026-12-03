@@ -123,9 +123,9 @@ const MOODS: Record<Mood, Draw> = {
     [c.x + 4, c.y, 1, 1, W],
     [c.x - 2, c.y - 4, 4, 1, c.brow],
     [c.x + 4, c.y - 4, 3, 1, c.brow],
-    [c.x, c.y + 5, 1, 1, O],
-    [c.x + 1, c.y + 6, 4, 1, O],
-    [c.x + 5, c.y + 5, 1, 1, O],
+    [c.x - 1, c.y + 5, 1, 1, O],
+    [c.x, c.y + 6, 6, 1, O],
+    [c.x + 6, c.y + 5, 1, 1, O],
     ...nose(c),
   ],
   // Closed eyes and a flat mouth.
