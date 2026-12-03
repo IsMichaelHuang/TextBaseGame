@@ -1,8 +1,22 @@
+import { approvedStreet } from '../../test/approved-sheet.ts'
 import { GLYPHS } from './glyphs.ts'
 import { SCENES, type SceneId } from './index.ts'
 
 const W = 320
 const H = 180
+
+/** Every pixel that a scene paints, in order, as one color per pixel. */
+function pixels(id: SceneId) {
+  const grid = new Array<string>(W * H).fill('')
+  SCENES[id]({
+    rect(x, y, w, h, color) {
+      for (let j = Math.max(0, y); j < Math.min(H, y + h); j++)
+        for (let i = Math.max(0, x); i < Math.min(W, x + w); i++)
+          grid[j * W + i] = color
+    },
+  })
+  return grid
+}
 
 function paintAll(id: SceneId) {
   const seen = new Uint8Array(W * H)
@@ -29,6 +43,27 @@ describe('scenes', () => {
   it('has a painter for every scene', () => {
     expect(Object.keys(SCENES)).toHaveLength(11)
   })
+  it('keeps tax-alley the same as the approved sheet', () => {
+    expect(pixels('tax-alley')).toEqual(approvedStreet())
+  })
+  it('gives each outdoor scene its own painter', () => {
+    const ids: SceneId[] = [
+      'title', 'crossroads', 'tax-alley', 'trash-alley',
+      'police-street', 'downtown',
+    ]
+    expect(new Set(ids.map((id) => SCENES[id])).size).toBe(ids.length)
+  })
+  const outdoor = [
+    'title', 'crossroads', 'trash-alley', 'police-street', 'downtown',
+  ] as SceneId[]
+  it.each(outdoor)(
+    '%s covers all 320 by 180 pixels',
+    (id) => {
+      const { covered, bad } = paintAll(id)
+      expect(covered).toBe(W * H)
+      expect(bad).toEqual([])
+    },
+  )
 })
 
 describe('glyphs', () => {

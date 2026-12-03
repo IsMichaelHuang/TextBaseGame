@@ -62,3 +62,57 @@ export function text(
     }),
   )
 }
+
+/** 5 by 7 pixels per letter, row by row. For big titles and signs. */
+export const BIG: Record<string, string> = {
+  B: '11110100011000111110100011000111110',
+  D: '11110100011000110001100011000111110',
+  E: '11111100001000011110100001000011111',
+  F: '11111100001000011110100001000010000',
+  I: '11111001000010000100001000010011111',
+  J: '00111000100001000010000100101001100',
+  L: '10000100001000010000100001000011111',
+  M: '10001110111010110101100011000110001',
+  N: '10001110011100110101100111001110001',
+  O: '01110100011000110001100011000101110',
+  R: '11110100011000111110101001001010001',
+  S: '01111100001000001110000010000111110',
+  T: '11111001000010000100001000010000100',
+  V: '10001100011000110001100010101000100',
+  W: '10001100011000110101101011101110001',
+  Y: '10001100010101000100001000010000100',
+}
+
+/** Draws one big letter as dots. A smooth letter has 10 by 14 dots. */
+export function bigDots(
+  letter: string,
+  draw: (col: number, row: number, above: boolean, below: boolean) => void,
+  smooth = false,
+) {
+  const dots = BIG[letter]
+  if (!dots) return
+  const at = (c: number, r: number) =>
+    c >= 0 && c < 5 && r >= 0 && r < 7 && dots[r * 5 + c] === '1'
+  const on = smooth ? smoothAt(at) : at
+  const [w, h] = smooth ? [10, 14] : [5, 7]
+  for (let r = 0; r < h; r++)
+    for (let c = 0; c < w; c++)
+      if (on(c, r)) draw(c, r, r > 0 && on(c, r - 1), r < h - 1 && on(c, r + 1))
+}
+
+/** Doubles a letter and rounds its diagonal steps (Scale2x). */
+function smoothAt(at: (c: number, r: number) => boolean) {
+  return (x: number, y: number) => {
+    const c = x >> 1
+    const r = y >> 1
+    const [P, U, D, L, Rt] = [
+      at(c, r), at(c, r - 1), at(c, r + 1), at(c - 1, r), at(c + 1, r),
+    ]
+    const right = x & 1
+    const down = y & 1
+    if (!right && !down) return L === U && L !== D && U !== Rt ? U : P
+    if (right && !down) return U === Rt && U !== L && Rt !== D ? Rt : P
+    if (!right && down) return D === L && D !== Rt && L !== U ? L : P
+    return Rt === D && Rt !== U && D !== L ? D : P
+  }
+}
