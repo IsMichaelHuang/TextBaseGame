@@ -18,5 +18,5 @@ export function effectsFor(cue: Cue, motionOn: boolean): Effects {
 }
 
 export function canFlash(now: number, last: number): boolean {
-  return now - last >= 400
+  return now - last >= 500
 }

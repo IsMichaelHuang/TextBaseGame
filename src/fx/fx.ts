@@ -1,7 +1,9 @@
 // Pure effect math. The stage draws it. No browser code and no timers.
+// Units: x and y are canvas pixels. vx and vy are pixels per second.
+// gravity is pixels per second squared. The ms of advance is milliseconds.
 export interface Particle {
   x: number; y: number; vx: number; vy: number; color: string
-  gravity: number // pixels per second squared
+  gravity: number
 }
 const W = 320
 const H = 180
@@ -36,6 +38,9 @@ export function burst(kind: 'coins' | 'confetti', x: number, y: number,
 }
 
 // A step is at most 50 ms, so a hidden tab cannot make a jump.
+// On a very slow device the particles live longer than the limits,
+// because each step is cut to 50 ms. The caller must stop a burst by
+// the real time.
 export function advance(parts: Particle[], ms: number): Particle[] {
   const dt = Math.min(Math.max(ms, 0), 50) / 1000
   return parts

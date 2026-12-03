@@ -6,8 +6,9 @@ const seeded = (seed: number) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296
   return seed / 4294967296
 }
-const life = (kind: 'coins' | 'confetti', random: () => number) => {
-  let parts = burst(kind, 160, kind === 'coins' ? 150 : 0, random)
+const life = (kind: 'coins' | 'confetti', random: () => number,
+  y = kind === 'coins' ? 150 : 0) => {
+  let parts = burst(kind, 160, y, random)
   let t = 0
   while (parts.length > 0 && t < 60000) {
     parts = advance(parts, 16)
@@ -29,6 +30,17 @@ describe('shakeAt', () => {
     const moved = [0, 8, 16, 24].some((ms) => shakeAt(ms).x !== 0)
     expect(moved).toBe(true)
     expect(shakeAt(100)).toEqual(shakeAt(100))
+  })
+  it('gets weaker over time', () => {
+    const peak = (from: number, to: number) => {
+      let m = 0
+      for (let ms = from; ms <= to; ms++) {
+        const s = shakeAt(ms)
+        m = Math.max(m, Math.abs(s.x), Math.abs(s.y))
+      }
+      return m
+    }
+    expect(peak(0, 100)).toBeGreaterThan(peak(220, 319))
   })
   it('is 0 before 0 and from 320 ms on', () => {
     for (const ms of [-5, 320, 321, 5000]) {
@@ -95,6 +107,7 @@ describe('advance', () => {
       expect(life('confetti', seeded(s))).toBeLessThanOrEqual(12000)
     }
     for (const v of [0, 0.999]) {
+      expect(life('coins', () => v, 20)).toBeLessThanOrEqual(5000)
       expect(life('coins', () => v)).toBeLessThanOrEqual(5000)
       expect(life('confetti', () => v)).toBeLessThanOrEqual(12000)
     }
@@ -123,7 +136,10 @@ describe('wipeCells', () => {
     const half = wipeCells(0.5)
     expect(new Set(half.map(([, r]) => r)).size).toBeGreaterThan(1)
     expect(new Set(half.map(([c]) => c)).size).toBeGreaterThan(1)
-    expect(wipeCells(0.1).some(([c, r]) => c === 0 && r === 0)).toBe(true)
+    const early = wipeCells(0.1)
+    expect(early.some(([c, r]) => c === 0 && r === 0)).toBe(true)
+    expect(early.some(([, r]) => r > 0)).toBe(true)
+    expect(early.filter(([, r]) => r === 0).length).toBeLessThan(16)
   })
   it('treats values outside 0 and 1 like 0 and 1', () => {
     expect(wipeCells(-3)).toEqual([])

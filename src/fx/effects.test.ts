@@ -43,8 +43,8 @@ describe('canFlash', () => {
   it('allows the first flash', () => {
     expect(canFlash(0, -Infinity)).toBe(true)
   })
-  it('needs 400 ms between flashes', () => {
-    expect(canFlash(1399, 1000)).toBe(false)
-    expect(canFlash(1400, 1000)).toBe(true)
+  it('needs 500 ms between flashes', () => {
+    expect(canFlash(1499, 1000)).toBe(false)
+    expect(canFlash(1500, 1000)).toBe(true)
   })
 })
