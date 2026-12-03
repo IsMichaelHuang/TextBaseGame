@@ -19,6 +19,8 @@ original is on the `legacy` branch. The plan is in `docs/plans/`.
 - `src/` holds the game code.
   - `src/story/` holds the rooms and the rules. It has no browser code.
   - `src/art/` holds the pixel art as plain data, and `staging.ts`.
+  - `src/fx/` holds the shake, particle and wipe math, and the rule
+    table for the cues. It has no browser code.
   - `src/ui/` holds the browser parts: stage, dialogue, choices, title,
     form, score card, top bar and `app.ts`, which connects them.
   - `src/style.css` and `src/screens.css` hold the look.
@@ -34,8 +36,8 @@ Run `grep -rn "what:" scripts` before you do a task by hand.
 ## Rules
 
 - Every file has at most 400 lines and 80 characters per line.
-- The story has no browser code. `src/story/` and `src/art/` never use
-  `document`, `window`, `localStorage` or a timer.
+- The story has no browser code. `src/story/`, `src/art/` and `src/fx/`
+  never use `document`, `window`, `localStorage` or a timer.
 - Player text goes on the page with `textContent`, never as HTML.
 - The approved characters do not change.
 - Real names stay.
