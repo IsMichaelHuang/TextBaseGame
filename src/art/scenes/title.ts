@@ -8,11 +8,11 @@ const WHITE: Face = ['#9a96b8', '#fffbe8', '#ffffff']
 function sign(p: Painter) {
   const R = snap(p)
   for (let x = 132; x < 280; x += 18) {
-    R(x, 106, 3, 32, '#64306e')
-    R(x + 8, 106, 2, 32, '#44205a')
+    R(x, 112, 3, 32, '#64306e')
+    R(x + 8, 112, 2, 32, '#44205a')
   }
-  R(128, 104, 156, 2, '#64306e')
-  bigText(p, 'HOLLYWOOD', 126, 83, 3, { face: WHITE })
+  R(128, 110, 156, 2, '#64306e')
+  bigText(p, 'HOLLYWOOD', 126, 89, 3, { face: WHITE })
 }
 
 /** Lights of a city at night, with streets that fan out from a point. */

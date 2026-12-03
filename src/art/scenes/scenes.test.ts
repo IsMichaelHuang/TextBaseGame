@@ -53,35 +53,22 @@ describe('scenes', () => {
   it('keeps tax-alley the same as the approved sheet', () => {
     expect(firstDiff(pixels('tax-alley'), approvedStreet())).toBe('same')
   })
-  it('gives each outdoor scene its own painter', () => {
-    const ids: SceneId[] = [
-      'title', 'crossroads', 'tax-alley', 'trash-alley',
-      'police-street', 'downtown',
-    ]
+  const ids = Object.keys(SCENES) as SceneId[]
+  it('gives each scene its own painter', () => {
     expect(new Set(ids.map((id) => SCENES[id])).size).toBe(ids.length)
   })
-  it('paints different pixels in each outdoor scene', () => {
-    const ids: SceneId[] = [
-      'title', 'crossroads', 'tax-alley', 'trash-alley',
-      'police-street', 'downtown',
-    ]
+  it('paints different pixels in each scene', () => {
     const all = ids.map((id) => pixels(id))
     for (let i = 0; i < ids.length; i++)
       for (let j = i + 1; j < ids.length; j++)
         expect(firstDiff(all[i], all[j]), `${ids[i]} and ${ids[j]}`).not
           .toBe('same')
   })
-  const outdoor = [
-    'title', 'crossroads', 'trash-alley', 'police-street', 'downtown',
-  ] as SceneId[]
-  it.each(outdoor)(
-    '%s covers all 320 by 180 pixels',
-    (id) => {
-      const { covered, bad } = paintAll(id)
-      expect(covered).toBe(W * H)
-      expect(bad).toEqual([])
-    },
-  )
+  it.each(ids)('%s covers all 320 by 180 pixels', (id) => {
+    const { covered, bad } = paintAll(id)
+    expect(covered).toBe(W * H)
+    expect(bad).toEqual([])
+  })
 })
 
 describe('glyphs', () => {

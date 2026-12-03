@@ -6,8 +6,8 @@ to get hired. This repository rebuilds the game as a pixel-art game for
 the browser. It uses TypeScript and Vite.
 
 You can play the game now. The story is complete, from the title to
-the score card. The art has one street scene so far, and the other
-scenes use it. Sound and motion effects come later.
+the score card. The game has 11 scenes, from the hills to the jail cell.
+Sound and motion effects come later.
 
 ## Run it
 
