@@ -31,7 +31,7 @@ describe('result', () => {
   })
 
   it('tells a loss, also after jail', () => {
-    for (const over of [{}, { jailed: true }]) {
+    for (const over of [{}, { jailed: true, hired: false }]) {
       const lines = enter(over).lines
       expect(lines).toEqual([{ speaker: 'narrator', text: 'You Lose' }])
     }

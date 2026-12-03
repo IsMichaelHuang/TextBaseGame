@@ -6,10 +6,10 @@ import { say } from './say.ts'
 const manager = (text: string): Line => say(text, 'manager')
 
 const NO_COOKIES =
-  "Man, I don't know how you did it, but the reason I am stuck here is " +
-    'those Girl Scouts. They run me clean each time I come to work. I ' +
-    'tried not to bring anything, but they would just take my shoes or ' +
-    'slash my tires.'
+  "Man, I don't know how you did it, but the reason why I am stuck " +
+  'here is because of those Girl Scouts. They run me clean each time ' +
+  'I come to work. I tried to not bring anything, but they would just ' +
+  'take my shoes or slash my tires.'
 const COOKIES =
   'Yeah, I would have done the same. Those Girl Scouts are insane.'
 
@@ -17,7 +17,7 @@ export const interview: Room = {
   title: 'Final Destination',
   enter(state): Step {
     const { name } = state.profile
-    const hired = !state.jailed && totalPoints(state) >= POINTS_NEEDED
+    const hired = totalPoints(state) >= POINTS_NEEDED
     const decision: Line = hired
       ? {
           ...manager('Well, looks good. You are hired.'),
@@ -36,8 +36,8 @@ export const interview: Room = {
       state: { ...state, hired, next: 'result' },
       lines: [
         say(
-          'You finally made it. The job of your dream in the heart of ' +
-            'Hollywood. McDonald. Where people who could not make it ' +
+          'You finally made it. The job of your dreams in the heart of ' +
+            "Hollywood. McDonald. Where people who couldn't make it " +
             'come, so they would not have to go back home and face ' +
             'their families and their own shame.',
         ),

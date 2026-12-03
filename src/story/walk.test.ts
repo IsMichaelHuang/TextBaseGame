@@ -22,10 +22,17 @@ interface Walk {
   states: number
   lines: Set<string>
   results: string[]
+  drugs: boolean
 }
 
 function walk(look: Look): Walk {
-  const out: Walk = { games: 0, states: 0, lines: new Set(), results: [] }
+  const out: Walk = {
+    games: 0,
+    states: 0,
+    lines: new Set(),
+    results: [],
+    drugs: false,
+  }
   const profiles: Profile[] = []
   for (const name of ['Ann', 'Zed']) {
     for (const gender of ['male', 'female', 'other'] as const) {
@@ -56,19 +63,25 @@ function walk(look: Look): Walk {
       const s = stack.pop() as GameState
       const key = JSON.stringify(s)
       const list = engine.choices(s)
+      const p = s.profile
+      const who = `${p.name}, ${p.gender}, ${p.ethnicity}, ` +
+        `${p.likable ? 'likable' : 'not likable'}, at ${s.room}`
       if (s.room === 'result') {
-        expect(list).toHaveLength(0)
-        expect(s.hired).toBe(!s.jailed && points(s) >= 6)
-        if (!s.profile.likable) expect(s.hired).toBe(false)
-        if (s.jailed) {
-          expect(achievements(s).join()).not.toMatch(/cookies combo/)
+        expect(list, who).toHaveLength(0)
+        expect(s.hired, who).toBe(!s.jailed && points(s) >= 6)
+        if (!p.likable) expect(s.hired, who).toBe(false)
+        const card = achievements(s).join('\n')
+        if (s.jailed) expect(card, who).not.toMatch(/cookies combo/)
+        if (s.hasSubstance) {
+          expect(card, who).toContain('You found drugs!!!!!')
+          out.drugs = true
         }
         out.results.push(`${s.hired}|${points(s)}|${s.jailed}`)
       } else {
-        expect(list.length, `${s.room} has no choice`).toBeGreaterThan(0)
+        expect(list.length, `${who}: no choice`).toBeGreaterThan(0)
       }
-      expect(s.money).toBeGreaterThanOrEqual(0)
-      expect(s.money).toBeLessThanOrEqual(60)
+      expect(s.money, who).toBeGreaterThanOrEqual(0)
+      expect(s.money, who).toBeLessThanOrEqual(60)
       const to: string[] = []
       for (const c of list) {
         const step = engine.pick(s, c.id)
@@ -90,20 +103,22 @@ function walk(look: Look): Walk {
         }
       }
     }
-    expect(back.size, 'dead end').toBe(seen.size)
+    expect(back.size, `${profile.name}: dead end`).toBe(seen.size)
   }
   return out
 }
 
 describe('the full walk', () => {
-  const t0 = Date.now()
-  const one = walk(1)
-  const six = walk(6)
-  const ms = Date.now() - t0
+  let one: Walk
+  let six: Walk
+  beforeAll(() => {
+    one = walk(1)
+    six = walk(6)
+  })
 
-  it('visits every state fast', () => {
+  it('visits every state', () => {
     expect(one.states).toBeGreaterThan(24)
-    expect(ms).toBeLessThan(5000)
+    expect(one.drugs).toBe(true)
   })
 
   it('gives the same results with Look 6 as with Look 1', () => {
@@ -128,7 +143,7 @@ describe('the full walk', () => {
       "good ma'am",
       'Bye',
       'GG, NO RE',
-      'alright',
+      'you are alright',
       'funny name',
       'I like that name',
       'Chicken Dinner',

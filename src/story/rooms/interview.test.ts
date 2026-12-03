@@ -9,16 +9,11 @@ const base: Profile = {
   likable: true,
   look: 1,
 }
-const enter = (
-  over: Partial<Profile> = {},
-  cookiesWon = false,
-  jailed = false,
-) => {
+const enter = (over: Partial<Profile> = {}, cookiesWon = false) => {
   const state: GameState = {
     ...newGame({ ...base, ...over }),
     room: 'interview',
     cookiesWon,
-    jailed,
   }
   return interview.enter(state)
 }

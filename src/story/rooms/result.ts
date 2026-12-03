@@ -7,7 +7,7 @@ export const result: Room = {
     state,
     lines: [
       say(
-        state.hired && !state.jailed
+        state.hired
           ? 'Congratulations. Winner. Winner. Chicken Dinner!'
           : 'You Lose',
       ),
