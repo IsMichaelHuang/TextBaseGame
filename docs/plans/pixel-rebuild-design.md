@@ -27,8 +27,9 @@ in [pixel-rebuild.md](pixel-rebuild.md).
 ## Gate: character approval
 
 A change to an approved character needs a new approval from Michael. The
-approval covers the standing poses. Michael sees the hit and reaction
-poses before they go into the game.
+approval covers the standing poses. Michael also approved all 31 hit and
+reaction poses on 2026-12-03, from the pose sheet. A change to a pose
+needs a new approval too.
 
 | Character | Where | Status |
 |---|---|---|

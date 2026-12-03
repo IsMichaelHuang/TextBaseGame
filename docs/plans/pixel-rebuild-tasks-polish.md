@@ -170,8 +170,9 @@ tests prove the logic, and the main agent listens to the real sound.
 **Produces**
 
 - `Stage.cue(cue: Cue, state: GameState): void`
-- `Stage.show(view: View): Promise<void>`. If the scene changes, it runs
-  the wipe, and it swaps the scene while the wipe covers everything.
+- `Stage.show(view: View): void`. If the scene changes, it starts the
+  wipe, and it swaps the scene while the wipe covers everything. The
+  dialogue does not wait for it, so that the focus is never lost.
 - `portrait(id: SpriteId): HTMLCanvasElement`, the head of a sprite.
 
 **Decisions**
