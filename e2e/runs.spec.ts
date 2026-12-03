@@ -4,6 +4,7 @@ import {
   WIN,
   ZED_ASIAN,
   ZED_WHITE,
+  choose,
   open,
   playRun,
 } from './play.ts'
@@ -77,4 +78,20 @@ test('the page asks nobody else and has no console error', async ({
   for (const r of seen) expect(new URL(r.url).origin).toBe(origin)
   for (const r of seen.slice(mark)) expect(r.type).toBe('font')
   expect(errors).toEqual([])
+})
+
+test('the bar shows no money before its line', async ({ page }) => {
+  await open(page)
+  await playRun(page, ZED_WHITE, ['North'])
+  const money = page.locator('.hud .money')
+  await expect(money).toHaveText('$0')
+  await choose(page, 'Kick him')
+  const said = page.locator('#dialogue-line')
+  const next = page.locator('.dialogue-next')
+  await expect(said).toContainText('assault him')
+  while (!(await said.innerText()).includes('You gain 40 bucks.')) {
+    await expect(money).toHaveText('$0')
+    await next.click()
+  }
+  await expect(money).toHaveText('$40')
 })

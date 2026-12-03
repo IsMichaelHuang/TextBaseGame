@@ -64,7 +64,10 @@ export function startApp(root: HTMLElement): void {
       if (state.room !== room) hud.set(state)
       room = state.room
       await dialogue.play(lines, {
-        instant: !motion.on,
+        // A getter: the player can turn motion off during a step.
+        get instant() {
+          return !motion.on
+        },
         onLine: (line) => line.cue && hud.apply(line.cue, state),
       })
       hud.set(state)

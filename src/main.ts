@@ -1,4 +1,4 @@
-import '@fontsource-variable/pixelify-sans'
+import '@fontsource/jersey-15'
 import './style.css'
 import './screens.css'
 import { startApp } from './ui/app.ts'

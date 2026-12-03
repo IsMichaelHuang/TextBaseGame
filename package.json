@@ -13,9 +13,6 @@
     "check:limits": "bash scripts/check-limits.sh",
     "verify": "eslint . && npm t && npm run test:e2e && npm run check:limits"
   },
-  "dependencies": {
-    "@fontsource-variable/pixelify-sans": "5.3.0"
-  },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.1",
@@ -31,5 +28,8 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "dependencies": {
+    "@fontsource/jersey-15": "5.3.0"
   }
 }

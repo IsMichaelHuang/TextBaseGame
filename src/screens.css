@@ -36,7 +36,6 @@
   margin-bottom: 0.25rem;
   padding: 0;
   color: var(--gold);
-  font-weight: 700;
 }
 .field input:not([type='radio']) {
   width: 100%;
@@ -81,7 +80,6 @@
 .error {
   margin: 0.25rem 0 0;
   color: var(--pink);
-  font-weight: 700;
 }
 .field input[aria-invalid='true'] {
   border-color: var(--pink);
@@ -122,6 +120,7 @@
   image-rendering: pixelated;
 }
 #field-look .option span {
+  font-size: 1.25rem;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -176,7 +175,6 @@
   border-bottom: 3px dotted currentColor;
 }
 .rows .points {
-  font-weight: 700;
 }
 .rows .missed {
   color: #6b6478;
@@ -185,8 +183,7 @@
   margin: 0.5rem 0 1rem;
   padding-top: 0.5rem;
   border-top: 4px double var(--ink);
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 1.5em;
   line-height: 1.2;
 }
 .achievements li {

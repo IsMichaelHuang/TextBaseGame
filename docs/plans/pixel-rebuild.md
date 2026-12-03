@@ -14,7 +14,7 @@ a canvas and shows text and choices as HTML.
 
 **Tech stack:** TypeScript 6, Vite 8, Vitest 5, Playwright with axe,
 ESLint 10, Node 24. The one runtime dependency is
-`@fontsource-variable/pixelify-sans` 5.3.0 (the pixel font).
+`@fontsource/jersey-15` 5.3.0 (the pixel font).
 
 **Spec:** [pixel-rebuild-design.md](pixel-rebuild-design.md). Read it
 with this plan.

@@ -115,3 +115,20 @@ for (const [name, key] of [
     await expect(page.locator('.hud h2')).toHaveText('North: Tax Collector')
   })
 }
+
+test('motion off in the middle of a step shows the next line at once', async ({
+  page,
+}) => {
+  await open(page, false)
+  await startForm(page)
+  await fillForm(page, ANN)
+  const text = page.locator('.dialogue-text')
+  await expect(page.locator('.dialogue-next')).toBeFocused()
+  await page.getByRole('button', { name: 'Motion' }).click()
+  await expect(page.getByRole('button', { name: 'Motion' })).toBeFocused()
+  await expect(page.locator('.untyped')).toHaveText('') // line 1 done
+  await page.locator('.dialogue-next').click() // line 2 starts
+  // No retry here: the whole line must be there at once.
+  expect(await page.locator('.untyped').textContent()).toBe('')
+  await expect(text).toContainText('Which route would you take?')
+})
