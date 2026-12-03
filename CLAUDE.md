@@ -5,7 +5,8 @@ original is on the `legacy` branch. The plan is in `docs/plans/`.
 
 ## Commands
 
-- `npm run dev` starts the dev server.
+- `npm run dev` starts the dev server. Open `/TextBaseGame/sheet.html` to
+  see all 14 sprites. The build leaves that page out.
 - `npm run build` checks types and builds.
 - `npm run lint` runs ESLint.
 - `npm test` builds, then runs Vitest.
