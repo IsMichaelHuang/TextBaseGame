@@ -5,8 +5,9 @@ job seeker who walks through a chain of rooms, picks answers, and tries
 to get hired. This repository rebuilds the game as a pixel-art game for
 the browser. It uses TypeScript and Vite.
 
-The game is not playable yet. Only the toolchain and an empty page
-exist.
+You can play the game now. The story is complete, from the title to
+the score card. The art has one street scene so far, and the other
+scenes use it. Sound and motion effects come later.
 
 ## Run it
 

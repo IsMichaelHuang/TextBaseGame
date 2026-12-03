@@ -17,6 +17,12 @@ original is on the `legacy` branch. The plan is in `docs/plans/`.
 ## Folders
 
 - `src/` holds the game code.
+  - `src/story/` holds the rooms and the rules. It has no browser code.
+  - `src/art/` holds the pixel art as plain data, and `staging.ts`.
+  - `src/ui/` holds the browser parts: stage, dialogue, choices, title,
+    form, score card, top bar and `app.ts`, which connects them.
+  - `src/style.css` and `src/screens.css` hold the look.
+  - `src/test/` holds test helpers.
 - `e2e/` holds the Playwright tests.
 - `scripts/` holds helper scripts and their tests.
 - `docs/` holds the plans and the reference files.
