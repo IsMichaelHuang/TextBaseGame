@@ -1,8 +1,8 @@
 // what: save the README picture, the link picture and the icon
 // Usage: node scripts/preview.ts [url]   (needs a running server)
 // Default url: http://localhost:5199/TextBaseGame/
-// It plays to Count Taxcula, picks the kick, and takes the picture in
-// the moment when he is hit. It prints "ok" or what went wrong.
+// It plays to Count Taxcula and takes the picture when his first line
+// is complete, with his portrait. It prints "ok" or what went wrong.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium, type Page } from '@playwright/test'
 
@@ -61,29 +61,32 @@ async function main() {
     const next = page.locator('.dialogue-next')
     const choice = (text: string) =>
       page.locator('.choices button', { hasText: text })
-    for (const text of ['North', 'Kick him']) {
-      for (let i = 0; i < 60 && !(await choice(text).isVisible()); i++) {
-        if (await next.isVisible()) await next.click()
-        else await page.waitForTimeout(100)
-      }
-      await page.waitForTimeout(400) // the lock of the choices
-      await choice(text).click()
-    }
-    // The money changes in the moment of the hit.
-    const money = page.locator('.money')
-    for (let i = 0; i < 60; i++) {
-      if ((await money.textContent()) === '$40') break
+    for (let i = 0; i < 60 && !(await choice('North').isVisible()); i++) {
       if (await next.isVisible()) await next.click()
-      else await page.waitForTimeout(50)
+      else await page.waitForTimeout(100)
     }
-    if ((await money.textContent()) !== '$40') throw new Error('no kick')
+    await page.waitForTimeout(400) // the lock of the choices
+    await choice('North').click()
+    // Press Next until his first line is complete.
+    const line = page.locator('.dialogue-text')
+    const done = async () =>
+      (await line.textContent())?.startsWith('I vant to suck your blood.') &&
+      (await page.locator('.untyped').textContent()) === ''
+    for (let i = 0; i < 60 && !(await done()); i++) {
+      const text = (await line.textContent()) ?? ''
+      // Typing runs on its own on his line. Press Next on the one before.
+      if (!text.startsWith('I vant') && (await next.isVisible())) {
+        await next.click()
+      } else await page.waitForTimeout(50)
+    }
+    if (!(await done())) throw new Error('no first line')
     const top = await page.locator('.hud').boundingBox()
-    const text = await page.locator('.text').boundingBox()
-    if (!top || !text) throw new Error('page parts are missing')
+    const box = await page.locator('.dialogue').boundingBox()
+    if (!top || !box) throw new Error('page parts are missing')
     const heading = await page.locator('header.top').boundingBox()
     const y = heading?.y ?? top.y
     save('docs/preview/game.png', await page.screenshot({
-      clip: { x: 0, y, width: 1200, height: text.y + text.height - y + 8 },
+      clip: { x: 0, y, width: 1200, height: box.y + box.height - y + 8 },
     }))
 
     // The icon: the head of Count Taxcula, from the sprite sheet.

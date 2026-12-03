@@ -1,7 +1,7 @@
 # Job Interview
 
-![The game: Count Taxcula takes 40 dollars
-from the player](docs/preview/game.png)
+![The game: Count Taxcula says "I vant to suck your blood." on a
+Hollywood street, with his portrait in the dialogue box](docs/preview/game.png)
 
 Job Interview is a 16-bit satire about a very unfair job interview. You
 cross Hollywood, meet Count Taxcula and the Girl Scouts, and find out if
@@ -15,8 +15,9 @@ Press Play, make a character, and pick an answer in each room. The game
 never says what is fair. Six points get you the job.
 
 - Mouse or touch: press the buttons.
-- Keyboard: press the number keys to pick a choice. Press the arrow
-  keys to move between choices. Press Enter to read the next line.
+- Keyboard: press the number keys 1 to 9 to pick one of the first nine
+  choices. The arrow keys reach every choice, so use them when a list
+  has more than nine. Press Enter to read the next line.
 
 The top bar has two buttons:
 
@@ -62,6 +63,7 @@ line.
 - `src/ui/`, `src/fx/` and `src/audio/` hold the screen, the effects
   and the sound.
 - `e2e/` holds the browser tests.
+- `public/` holds the link picture and the icon.
 - `scripts/` holds helper scripts, such as `preview.ts`, which makes
   the pictures of the game.
 - `docs/` holds the plans and the reference files.

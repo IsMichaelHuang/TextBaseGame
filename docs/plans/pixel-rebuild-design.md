@@ -212,8 +212,10 @@ title screen.
   and the Girl Scouts are about three quarters as tall.
 - Sprites: 6 player looks, Count Taxcula, TechLead, the officer, Demi
   Lovato, the scout leader, a second scout, Sarah, and the manager.
-- Each person has two idle frames, and a hit or reaction pose where the
-  story needs one. A portrait shows in the dialogue box.
+- Each person has one standing sprite. While a person stands, the upper
+  body moves by one pixel to show a breath. A person with a pose holds
+  still. Poses exist where the story needs one. A portrait shows in the
+  dialogue box.
 - Scenes: title, crossroads, tax alley, trash alley, police street,
   downtown, cookie table, restaurant, hired, rejected, and jail.
 - A sprite is a short list of shapes with a material, such as "arm, navy
