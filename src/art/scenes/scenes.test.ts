@@ -87,6 +87,9 @@ describe('big glyphs', () => {
   it('has every letter and digit, 35 dots of 0 and 1 each', () => {
     for (const k of keys) expect(BIG[k], k).toMatch(/^[01]{35}$/)
   })
+  it('has the exclamation mark for the HIRED banner', () => {
+    expect(BIG['!']).toMatch(/^[01]{35}$/)
+  })
   it('throws for a letter that a font does not have', () => {
     const none = { rect: () => undefined }
     expect(() => bigDots('?', () => undefined)).toThrow('big font')

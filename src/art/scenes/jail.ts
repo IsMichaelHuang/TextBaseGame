@@ -1,7 +1,6 @@
 import { text } from './glyphs.ts'
 import { cone, solid } from './props.ts'
-import { scatter } from './props-inside.ts'
-import { snap, type Painter } from './sky.ts'
+import { scatter, snap, type Painter } from './sky.ts'
 import { BOTTOM, OUTLINE } from './street.ts'
 
 const STONE = ['#625c72', '#6a6478', '#726c82']
@@ -31,7 +30,7 @@ function wall(p: Painter) {
 }
 
 /** A small window with bars, and the sunset behind them. */
-function window(p: Painter) {
+function cellWindow(p: Painter) {
   const R = snap(p)
   R(142, 20, 48, 44, OUTLINE)
   R(144, 22, 44, 40, '#8a849a')
@@ -176,7 +175,7 @@ function bulb(p: Painter) {
 export function jail(p: Painter) {
   wall(p)
   shaft(p)
-  window(p)
+  cellWindow(p)
   poster(p)
   tally(p)
   bunk(p)

@@ -1,13 +1,8 @@
 import { MATERIALS, type MaterialId } from '../materials.ts'
 import { text } from './glyphs.ts'
 import { blob } from './props.ts'
-import { snap, type Painter } from './sky.ts'
+import { scatter, snap, type Painter } from './sky.ts'
 import { OUTLINE } from './street.ts'
-
-/** A number that looks random but is always the same for the same n. */
-export function scatter(n: number, max: number) {
-  return Math.abs(Math.imul(n + 1, 2654435761) >>> 7) % max
-}
 
 /** Rows of [half width, height, color], stacked, with one outline. */
 function stack(
@@ -113,4 +108,41 @@ export function pendant(p: Painter, x: number, y: number) {
   R(x - 7, y + 8, 15, 1, '#f0b42c')
   R(x - 5, y + 14, 11, 3, OUTLINE)
   R(x - 4, y + 14, 9, 2, '#fffbe8')
+}
+
+/** A pattern of dots: rows of 0 and 1, drawn with a hard shadow. */
+function dots(
+  p: Painter,
+  rows: string[],
+  x: number,
+  y: number,
+  s: number,
+  color: string,
+  shadow?: string,
+) {
+  const R = snap(p)
+  rows.forEach((row, j) =>
+    [...row].forEach((dot, i) => {
+      if (dot !== '1') return
+      if (shadow) R(x + i * s + 1, y + j * s + 1, s, s, shadow)
+      R(x + i * s, y + j * s, s, s, color)
+    }),
+  )
+}
+
+const M = ['10001', '11011', '10101', '10001', '10001']
+const SMALL_C = ['', '011', '100', '100', '011']
+
+/** The word McDONALD in plain letters. It is 33 dots wide, 5 high. */
+export function mcDonald(
+  p: Painter,
+  x: number,
+  y: number,
+  s: number,
+  color: string,
+  shadow?: string,
+) {
+  dots(p, M, x, y, s, color, shadow)
+  dots(p, SMALL_C, x + 6 * s, y, s, color, shadow)
+  text(p, 'DONALD', x + 10 * s, y, s, color, shadow)
 }

@@ -2,9 +2,9 @@ import { bigText, type Face } from './lettering.ts'
 import { text } from './glyphs.ts'
 import { blob, cone, solid } from './props.ts'
 import {
-  balloon, burger, cup, fries, money, pendant, scatter,
+  balloon, burger, cup, fries, mcDonald, money, pendant,
 } from './props-inside.ts'
-import { snap, type Painter } from './sky.ts'
+import { scatter, snap, type Painter } from './sky.ts'
 import { BOTTOM, OUTLINE } from './street.ts'
 
 const COUNTER = 108
@@ -31,13 +31,13 @@ function room(p: Painter) {
   for (let y = 76; y < COUNTER; y += 16) R(0, y, 320, 1, '#fffbe8')
 }
 
-/** The sign above, in plain big letters. */
+/** The sign above the counter, with plain letters on a dark panel. */
 function sign(p: Painter) {
   const R = snap(p)
-  R(96, 16, 128, 28, OUTLINE)
-  R(97, 17, 126, 26, '#f0b42c')
-  R(99, 19, 122, 22, '#4c1434')
-  text(p, 'MCDONALD', 112, 24, 3, '#f0b42c', '#a8691e')
+  R(96, 16, 128, 22, OUTLINE)
+  R(97, 17, 126, 20, '#f0b42c')
+  R(99, 19, 122, 16, '#4c1434')
+  mcDonald(p, 110, 19, 3, '#f0b42c', '#a8691e')
 }
 
 /** A round clock on the wall. */
@@ -49,21 +49,23 @@ function clock(p: Painter) {
   R(249, 52, 1, 1, '#c9283c')
 }
 
-/** The menu: three pictures with prices. */
+/** The menu: three pictures, each with its price. */
 function menu(p: Painter) {
   const R = snap(p)
-  R(20, 40, 134, 44, OUTLINE)
-  R(21, 41, 132, 42, '#f0b42c')
-  R(23, 43, 128, 38, '#2c1a30')
-  R(23, 43, 128, 3, '#4c3454')
-  const prices = ['3', '2', '1']
-  prices.forEach((n, i) => {
+  R(20, 42, 134, 44, OUTLINE)
+  R(21, 43, 132, 42, '#f0b42c')
+  R(23, 45, 128, 39, '#2c1a30')
+  R(23, 45, 128, 3, '#4c3454')
+  const items: [(p: Painter, x: number, y: number) => void, string][] = [
+    [burger, '3'], [fries, '2'], [cup, '1'],
+  ]
+  items.forEach(([paint, price], i) => {
     const cx = 44 + i * 43
-    ;[burger, fries, cup][i](p, cx, 49)
-    R(cx - 12, 68, 25, 12, '#c9283c')
+    paint(p, cx, 51)
+    R(cx - 12, 68, 25, 15, '#c9283c')
     R(cx - 12, 68, 25, 1, '#f4625a')
-    money(p, n, cx - 6, 71, 2, '#fffbe8')
-    if (i) R(cx - 22, 46, 1, 34, '#4c3454')
+    money(p, price, cx - 6, 70, 2, '#fffbe8')
+    if (i) R(cx - 22, 45, 1, 38, '#4c3454')
   })
 }
 
@@ -113,9 +115,9 @@ function fryer(p: Painter) {
 function counterTop(p: Painter) {
   const R = snap(p)
   solid(p, 34, 103, 54, 5, 'red')
-  burger(p, 48, 88)
-  fries(p, 64, 87)
-  cup(p, 79, 87)
+  burger(p, 48, 89)
+  fries(p, 64, 88)
+  cup(p, 79, 88)
   solid(p, 236, 99, 24, 9, 'grey')
   R(240, 82, 17, 14, OUTLINE)
   R(241, 83, 15, 12, '#17131f')
@@ -193,12 +195,12 @@ function party(p: Painter) {
     [14, 44, 'red'], [24, 34, 'gold'], [8, 30, 'blue'],
     [304, 46, 'green'], [292, 34, 'purple'], [312, 32, 'red'],
   ] as const) balloon(p, x, y, m, 100 - y)
-  R(98, 48, 124, 30, OUTLINE)
-  R(99, 49, 122, 28, '#c9283c')
-  R(99, 49, 122, 2, '#f4625a')
-  R(99, 75, 122, 2, '#7d1428')
-  for (const x of [102, 216]) R(x, 40, 2, 9, '#d8d6e8')
-  bigText(p, 'HIRED!', 108, 54, 3, { face: TOP, shadow: false })
+  R(86, 54, 140, 30, OUTLINE)
+  R(87, 55, 138, 28, '#c9283c')
+  R(87, 55, 138, 2, '#f4625a')
+  R(87, 81, 138, 2, '#7d1428')
+  for (const x of [92, 220]) R(x, 44, 2, 11, '#d8d6e8')
+  bigText(p, 'HIRED!', 103, 60, 3, { face: TOP, shadow: false })
   const bits = ['#f4625a', '#ffd06c', '#5c9ce8', '#62b060', '#ffffff']
   for (let i = 0; i < 90; i++) {
     const x = scatter(i * 3, 318)
@@ -207,7 +209,7 @@ function party(p: Painter) {
   }
 }
 
-/** The restaurant inside. With party, it is dressed for a party. */
+/** The restaurant inside. With partyOn, it is dressed for a party. */
 export function diner(p: Painter, partyOn = false) {
   room(p)
   sign(p)

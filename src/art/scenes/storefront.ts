@@ -1,5 +1,5 @@
-import { text } from './glyphs.ts'
 import { blob } from './props.ts'
+import { mcDonald } from './props-inside.ts'
 import { snap, type Painter } from './sky.ts'
 import { BOTTOM, LIGHT, OUTLINE, WINDOW_LIT } from './street.ts'
 
@@ -42,7 +42,7 @@ export function storefront(p: Painter, x: number, w: number, lit: boolean) {
   const sx = x + ((w - 76) >> 1)
   R(sx, 67, 76, 19, OUTLINE)
   R(sx + 2, 69, 72, 15, c.panel)
-  text(p, 'MCDONALD', sx + 6, 72, 2, c.word, c.wordShade)
+  mcDonald(p, sx + 4, 72, 2, c.word, c.wordShade)
   const doorX = x + w - 28
   const wins: [number, number][] = [[x + 6, 36], [x + 48, 30]]
   for (const [wx, ww] of wins) {

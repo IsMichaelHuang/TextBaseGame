@@ -7,6 +7,11 @@ export const snap =
   (p: Painter) => (x: number, y: number, w: number, h: number, c: string) =>
     p.rect(x | 0, y | 0, w, h, c)
 
+/** A number that looks random but is always the same for the same n. */
+export function scatter(n: number, max: number) {
+  return Math.abs(Math.imul(n + 1, 2654435761) >>> 7) % max
+}
+
 export const SUNSET = [
   '#2a1a4e', '#43235f', '#64306e', '#8c3f78', '#b85378',
   '#dc6c70', '#f28c66', '#fbb066', '#fdd27c',
@@ -42,7 +47,17 @@ export function sun(p: Painter, cx: number, cy: number, r: number) {
 /** Ellipses as [x, y, radius x, radius y], from the cloud center. */
 export type Puffs = [number, number, number, number][]
 
-export function cloud(p: Painter, cx: number, cy: number, puffs: Puffs) {
+/** Cloud colors: the lit edge, the second band, the top, the body. */
+export type CloudTones = readonly [string, string, string, string]
+const DUSK: CloudTones = ['#ffc07c', '#e8747c', '#6c3a80', '#a04c84']
+
+export function cloud(
+  p: Painter,
+  cx: number,
+  cy: number,
+  puffs: Puffs,
+  tones: CloudTones = DUSK,
+) {
   const R = snap(p)
   const inside = (x: number, y: number) =>
     puffs.some(([a, b, r, s]) => ((x - a) / r) ** 2 + ((y - b) / s) ** 2 <= 1)
@@ -50,12 +65,12 @@ export function cloud(p: Painter, cx: number, cy: number, puffs: Puffs) {
     for (let x = -34; x < 60; x++) {
       if (!inside(x, y)) continue
       const color = !inside(x, y + 1.6)
-        ? '#ffc07c'
+        ? tones[0]
         : !inside(x, y + 3.4)
-          ? '#e8747c'
+          ? tones[1]
           : !inside(x, y - 1.5)
-            ? '#6c3a80'
-            : '#a04c84'
+            ? tones[2]
+            : tones[3]
       R(cx + x, cy + y, 1, 1, color)
     }
 }

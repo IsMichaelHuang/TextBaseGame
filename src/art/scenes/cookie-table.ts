@@ -1,6 +1,6 @@
 import { text } from './glyphs.ts'
-import { money, scatter } from './props-inside.ts'
-import { evening, snap, type Painter } from './sky.ts'
+import { money } from './props-inside.ts'
+import { evening, scatter, snap, type Painter } from './sky.ts'
 import { BOTTOM, OUTLINE, road, sidewalk } from './street.ts'
 import { storefront } from './storefront.ts'
 

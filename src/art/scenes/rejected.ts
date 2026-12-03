@@ -1,7 +1,8 @@
 import { text } from './glyphs.ts'
 import { cone, lamp, pool, solid } from './props.ts'
-import { scatter } from './props-inside.ts'
-import { sky, snap, type Painter } from './sky.ts'
+import {
+  cloud, scatter, sky, snap, type CloudTones, type Painter,
+} from './sky.ts'
 import { BOTTOM, OUTLINE, WINDOW_LIT } from './street.ts'
 import { storefront } from './storefront.ts'
 
@@ -10,14 +11,7 @@ const NIGHT = [
   '#264470', '#2c4e7c', '#345888',
 ]
 
-/** A flat dark cloud, with a lighter belly. */
-function cloud(p: Painter, cx: number, cy: number, rx: number, ry: number) {
-  const R = snap(p)
-  for (let j = -ry; j <= ry; j++) {
-    const w = (rx * Math.sqrt(1 - (j / ry) ** 2)) | 0
-    R(cx - w, cy + j, w * 2, 1, j > ry / 2 ? '#3a4c6c' : '#222f4c')
-  }
-}
+const RAIN: CloudTones = ['#4a5c80', '#34456c', '#1c2842', '#26334f']
 
 /** A dark block of a city with a few lit windows. */
 function block(p: Painter, x: number, w: number, h: number, n: number) {
@@ -94,11 +88,11 @@ function rain(p: Painter) {
 export function rejected(p: Painter) {
   const R = snap(p)
   sky(p, NIGHT)
-  for (const [x, y, a, b] of [[40, 20, 60, 9], [170, 10, 70, 8],
-    [270, 28, 56, 8], [110, 50, 50, 6]]) cloud(p, x, y, a, b)
-  const sky_blocks = [[118, 36, 84], [152, 30, 100], [182, 40, 70],
+  for (const [x, y] of [[50, 22], [170, 10], [262, 30], [110, 50]])
+    cloud(p, x, y, [[0, 0, 30, 6], [20, -4, 16, 7], [-24, 1, 18, 5]], RAIN)
+  const skyBlocks = [[118, 36, 84], [152, 30, 100], [182, 40, 70],
     [224, 34, 92], [258, 36, 64], [290, 32, 86]]
-  sky_blocks.forEach(([x, w, h], n) => block(p, x, w, h, n))
+  skyBlocks.forEach(([x, w, h], n) => block(p, x, w, h, n))
   storefront(p, 0, 118, false)
   R(8, 102, 54, 22, OUTLINE)
   R(9, 103, 52, 20, '#8a2438')
