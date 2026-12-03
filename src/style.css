@@ -71,6 +71,7 @@ h3 {
 h1 {
   font-size: 1.2em;
   color: var(--gold);
+  overflow-wrap: normal; /* a break only between the two words */
 }
 h2 {
   font-size: 1.2em;

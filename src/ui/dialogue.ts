@@ -8,6 +8,8 @@ export interface DialogueOptions {
 }
 export interface Dialogue {
   play(lines: Line[], options: DialogueOptions): Promise<void>
+  /** Empty the live region, for the title, the form and the score card. */
+  clear(): void
 }
 
 const STEP_MS = 30
@@ -29,7 +31,10 @@ export function createDialogue(
   text.setAttribute('aria-hidden', 'true')
   const typed = el('span', text, 'typed')
   const rest = el('span', text, 'untyped')
+  // Outside of the box, which is hidden before the game. A region that
+  // is new in the page often loses its first text for a screen reader.
   const live = el('div', root, 'dialogue-live visually-hidden')
+  root.before(live)
   live.id = 'dialogue-line'
   live.setAttribute('role', 'status')
   const button = el('button', root, 'dialogue-next')
@@ -75,7 +80,10 @@ export function createDialogue(
         const head = portraitOf(line.speaker)
         frame.hidden = !head
         if (head) frame.replaceChildren(head)
-        live.textContent = who ? `${who}: ${line.text}` : line.text
+        const said = who ? `${who}: ${line.text}` : line.text
+        // The same text again is not spoken. A no-break space changes it.
+        live.textContent =
+          said === live.textContent ? `${said}\u00a0` : said
         show(0)
         options.onLine?.(line)
         if (options.instant) {
@@ -110,5 +118,8 @@ export function createDialogue(
       begin()
     })
   }
-  return { play }
+  return {
+    play,
+    clear: () => void (live.textContent = ''),
+  }
 }
