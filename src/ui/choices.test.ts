@@ -175,4 +175,31 @@ describe('choices', () => {
     expect(root.querySelector('img')).toBeNull()
     expect(btns()[0].textContent).toBe('1 <img src=x>')
   })
+
+  // jsdom does not turn keys into clicks, so these tests check that the
+  // default action is prevented. A browser test comes with task 13.
+  it('stops a repeated Enter or Space from clicking', async () => {
+    await start()
+    expect(press('Enter', { repeat: true }).defaultPrevented).toBe(true)
+    expect(press(' ', { repeat: true }).defaultPrevented).toBe(true)
+    expect(press('Enter').defaultPrevented).toBe(false)
+    expect(press(' ').defaultPrevented).toBe(false)
+  })
+
+  it('stops a Space keyup that has no keydown in the group', async () => {
+    await start()
+    const up = () => {
+      const e = new KeyboardEvent('keyup', {
+        key: ' ',
+        bubbles: true,
+        cancelable: true,
+      })
+      document.activeElement!.dispatchEvent(e)
+      return e.defaultPrevented
+    }
+    expect(up()).toBe(true)
+    press(' ')
+    expect(up()).toBe(false)
+    expect(up()).toBe(true)
+  })
 })
