@@ -76,7 +76,8 @@ src/ui/scorecard.ts       receipt (task 12)
 src/ui/hud.ts             room title, money, hearts (task 13)
 src/ui/app.ts             connects story and screen (task 13)
 src/fx/*.ts               shake, particles, wipe, rules (task 17)
-src/audio/sound.ts        Web Audio effects and mute (task 18)
+src/audio/*.ts            Web Audio effects (task 18)
+src/ui/mute.ts            the Sound button (task 18)
 sheet.html                shows all sprites, development only (task 9)
 ```
 

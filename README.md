@@ -1,20 +1,40 @@
 # Job Interview
 
-Job Interview is a text adventure about one very bad day. You play a
-job seeker who walks through a chain of rooms, picks answers, and tries
-to get hired. This repository rebuilds the game as a pixel-art game for
-the browser. It uses TypeScript and Vite.
+![The game: Count Taxcula takes 40 dollars
+from the player](docs/preview/game.png)
 
-You can play the game now. The story is complete, from the title to
-the score card. The game has 11 scenes, from the hills to the jail cell.
-Each person has poses, and every hit, coin and cookie box has a small
-animation and a sound.
+Job Interview is a 16-bit satire about a very unfair job interview. You
+cross Hollywood, meet Count Taxcula and the Girl Scouts, and find out if
+you get the job.
 
-The header has two buttons. "Motion" turns the shake, the flash, the
-wipe, the coins, the confetti and the typing on or off. It follows your
-system setting until you press it. "Sound" turns the sound on or off,
-and the game remembers your choice. With Motion off, the poses, the
-portraits and the sound still work.
+**[Play it here](https://ismichaelhuang.github.io/TextBaseGame/)**
+
+## How to play
+
+Press Play, make a character, and pick an answer in each room. The game
+never says what is fair. Six points get you the job.
+
+- Mouse or touch: press the buttons.
+- Keyboard: press the number keys to pick a choice. Press the arrow
+  keys to move between choices. Press Enter to read the next line.
+
+The top bar has two buttons:
+
+- Motion turns the shake, the flash, the wipe, the coins, the confetti
+  and the typing on or off. It follows your system setting until you
+  press it.
+- Sound turns the sound on or off. The game remembers your choice.
+
+## The 2021 version
+
+Michael wrote the first version in C++ as a college freshman. This
+version has the same story, jokes and endings. It fixes the bugs of the
+original, such as a crash in the Girl Scouts room and money that carried
+over to the next game. It also adds pixel art, animation and sound. The
+[design](docs/plans/pixel-rebuild-design.md) lists every change.
+
+The original code is on the
+[legacy branch](https://github.com/IsMichaelHuang/TextBaseGame/tree/legacy).
 
 ## Run it
 
@@ -25,7 +45,7 @@ npm install
 npm run dev
 ```
 
-## Check it
+Open the address that the command prints. To check everything, run:
 
 ```sh
 npm run verify
@@ -35,7 +55,19 @@ This runs the lint, the unit tests, the browser tests and the file
 limit check. Every file has at most 400 lines and 80 characters per
 line.
 
-## The original
+## Folders
 
-The first version was a C++ game from 2021. It lives on the
-[legacy branch](https://github.com/IsMichaelHuang/TextBaseGame/tree/legacy).
+- `src/story/` holds the rooms and the rules, with no browser code.
+- `src/art/` holds the pixel art as data.
+- `src/ui/`, `src/fx/` and `src/audio/` hold the screen, the effects
+  and the sound.
+- `e2e/` holds the browser tests.
+- `scripts/` holds helper scripts, such as `preview.ts`, which makes
+  the pictures of the game.
+- `docs/` holds the plans and the reference files.
+
+## Fonts
+
+The game uses the font Jersey 15, with the license SIL Open Font
+License 1.1. The game serves the font itself and sends no request to
+another site.

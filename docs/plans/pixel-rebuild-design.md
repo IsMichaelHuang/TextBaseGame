@@ -285,7 +285,7 @@ src/
   ui/        dialogue box, choices, character form, score card
   main.ts    connects the parts
 e2e/         browser tests
-scripts/     check-limits.sh
+scripts/     check-limits.sh, preview.ts, dist.test.ts
 ```
 
 A room is data: its art, its lines, and the choices that the current

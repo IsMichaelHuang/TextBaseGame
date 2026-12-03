@@ -13,6 +13,10 @@ original is on the `legacy` branch. The plan is in `docs/plans/`.
 - `npm run test:e2e` runs Playwright on port 4174.
 - `npm run check:limits` checks file size.
 - `npm run verify` runs lint, test, test:e2e and check:limits.
+- `node scripts/preview.ts [url]` needs a running server. Its default
+  is `http://localhost:5199/TextBaseGame/`. It plays to the kick and
+  saves `docs/preview/game.png`, `public/og.png` and
+  `public/favicon.png`.
 
 ## Folders
 
@@ -29,8 +33,19 @@ original is on the `legacy` branch. The plan is in `docs/plans/`.
   - `src/style.css` and `src/screens.css` hold the look.
   - `src/test/` holds test helpers.
 - `e2e/` holds the Playwright tests.
-- `scripts/` holds helper scripts and their tests.
+- `public/` holds the link picture and the icon.
+- `scripts/` holds helper scripts and their tests. `dist.test.ts` checks
+  the built site.
 - `docs/` holds the plans and the reference files.
+
+## Deployment
+
+`.github/workflows/deploy.yml` runs CI, builds and publishes `dist/` to
+GitHub Pages at `https://ismichaelhuang.github.io/TextBaseGame/`. It
+runs on a push to `main` and on a manual start. The owner sets Pages to
+the source "GitHub Actions" once in the repository settings. The build
+sets the base path `/TextBaseGame/` and adds a Content-Security-Policy
+tag. Run `node scripts/preview.ts` again after a visual change.
 
 ## Find a script
 
