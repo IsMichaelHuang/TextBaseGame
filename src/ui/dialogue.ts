@@ -1,4 +1,5 @@
 import type { Line, Speaker } from '../story/types.ts'
+import { el } from './el.ts'
 
 export interface DialogueOptions {
   instant: boolean // reduced motion
@@ -13,17 +14,6 @@ const STEP_MS = 30
 const LETTER_MS = 10
 const LINE_MS = 1200
 const pieces = new Intl.Segmenter()
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  parent: HTMLElement,
-  cls = '',
-) {
-  const node = document.createElement(tag)
-  node.className = cls
-  parent.append(node)
-  return node
-}
 
 export function createDialogue(
   root: HTMLElement,
