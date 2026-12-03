@@ -8,7 +8,7 @@ const CHOICES: Choice[] = [
   {
     id: 'substance',
     label:
-      'Give her the substance and walk away. You know she will not ' +
+      "Give her the substance and walk away. You know she won't " +
       'follow you when she is occupied.',
   },
   {
@@ -46,7 +46,7 @@ const LINES: Record<string, Step['lines']> = {
   ],
   threat: [
     {
-      ...demiSays('You would not. (Her eyes widen in fear and confusion.)'),
+      ...demiSays("You wouldn't. (as her eyes widen in fear and confusion)"),
       poses: { other: 'scared' },
     },
     say(
@@ -70,13 +70,13 @@ export const demi: Room = {
     lines: [
       say(
         'After some walking around, you encounter the one and only Demi ' +
-          'Lovato. Once she notices you, she begins to talk about how, if ' +
-          'she had continued her path of destruction and substance ' +
-          'abuse, she would have ended up like DMX.',
+          'Lovato. Once she notices you, she begins to talk about how if ' +
+          'she continued her path of destruction and substance abuse, ' +
+          'she would have ended up like DMX.',
       ),
       demiSays(
-        'If I had not come clean, I would have ended up like DMX. I am ' +
-          'so thankful that was not me. Like, do you want to hear about ' +
+        "If I didn't come clean, I would have ended up like DMX. I am " +
+          "so thankful that wasn't me. Like, do you want to hear about " +
           'my story?',
       ),
     ],
@@ -93,9 +93,9 @@ export const demi: Room = {
         state,
         lines: [
           say(
-            'It seems she did not even care about the response, as she ' +
-              'just kept talking about herself, hoping to get emotions ' +
-              'from you.',
+            "It seems she didn't even care for the response, as she just " +
+              'kept talking about herself, hoping to seek emotions from ' +
+              'you.',
           ),
         ],
       }

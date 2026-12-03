@@ -82,7 +82,10 @@ describe('demi', () => {
       expect(step.state).toEqual(state)
       expect(step.state.next).toBeNull()
       expect(step.lines).toHaveLength(1)
-      expect(step.lines[0].text).toMatch(/kept talking/)
+      expect(step.lines[0].text).toBe(
+        "It seems she didn't even care for the response, as she just " +
+          'kept talking about herself, hoping to seek emotions from you.',
+      )
     }
   })
 

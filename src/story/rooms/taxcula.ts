@@ -43,8 +43,8 @@ const SCENES: Record<string, { lines: Line[]; money: number }> = {
     money: 40,
     lines: [
       say(
-        'You have grown tired of him demanding that you pay. You decided ' +
-          'to assault him and then rob him.',
+        "You've grown tired of him demanding you to pay. You decided to " +
+          'assault him, then rob him.',
       ),
       {
         ...say('You kicked him in the balls.'),

@@ -32,15 +32,15 @@ const LIE = say(
 
 const INTRO: Line[] = [
   say(
-    'You finally see the building you are supposed to find for the ' +
+    'You finally see the building you are supposed to be at for the ' +
       'interview. You went over to a car window to make sure you look ' +
-      'picture ready.',
+      'picture ready for the interview.',
   ),
   say(
-    'As you approach the building, girl scouts stop and surround you. ' +
-      'There are too many to fight or run away from. You think to ' +
-      'yourself, "Is this my final obstacle before getting that sweet ' +
-      'job?"',
+    'As you approach the building, you are stopped and surrounded by ' +
+      'girl scouts. There are too many to fight or run away from. You ' +
+      "think to yourself, 'Is this my final obstacle before getting " +
+      "that sweet job?'",
   ),
   scout('Hello, would you like to buy some cookies?'),
   say('You declined, but they still would not budge.'),
@@ -48,12 +48,12 @@ const INTRO: Line[] = [
     'I am sorry, but to let you go on any further you must buy 8 total ' +
       'boxes of cookies from the first two most popular selections.',
   ),
-  say('The scouts then wiped out all assortment of cookies.'),
+  say('The scouts then whipped out all assortments of cookies.'),
   scout(
     'Due to low cookie sales, we were given orders by corporate to be ' +
       'more confrontational. Now please do us both a favor and buy the ' +
-      'cookies. Sarah over there put three adults behind bars, by any ' +
-      'means I may add.',
+      'cookies. Sarah over there has put three adults behind bars, by any ' +
+      'means, I may add.',
   ),
 ]
 

@@ -28,7 +28,7 @@ const STREETS: { id: string; room: RoomId; label: string }[] = [
     id: 'west',
     room: 'demi',
     label:
-      'West: Over yonder, you notice a familiar face. You do not know ' +
+      'West: Over yonder, you notice a familiar face. You don\'t know ' +
       'who it is, but you think she is someone famous.',
   },
 ]

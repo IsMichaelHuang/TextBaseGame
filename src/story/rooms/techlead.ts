@@ -58,7 +58,7 @@ export const techlead: Room = {
           'way out.',
       ),
       say(
-        'Hey, you got some spare change? And while you are here, do you ' +
+        'Hey, you got some spare change? And while you\'re here, do you ' +
           "want to buy my course on 'AlgoPro', which is not a copy of " +
           "'AlgoExpert'?",
         'techlead',
