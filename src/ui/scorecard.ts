@@ -34,6 +34,7 @@ export function showScorecard(
     for (const row of scoreRows(state)) {
       const li = el('li', list, row.won ? 'waiting' : 'waiting missed')
       el('span', li, 'points').textContent = `+${row.won ? row.points : 0}`
+      li.append(' ')
       el('span', li, 'label').textContent = row.label
       rows.push(li)
     }

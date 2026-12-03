@@ -4,7 +4,7 @@ const DISCLAIMER =
   'Disclaimer: Job Interview is a satire, parody, commentary, and ' +
   'entertainment, which may or may not use actual names, often in ' +
   'quasi-real and/or fictitious narration. All narration in Job ' +
-  'Interview is fiction, hence it is fake. This media is only for ' +
+  'Interview is fiction, hence constitutes as fake. This media is only for ' +
   'entertainment purposes.'
 const HELP =
   'To play this game, pick the option that you desire. Have fun, and ' +
@@ -12,7 +12,7 @@ const HELP =
 
 export function showTitle(root: HTMLElement): Promise<void> {
   root.replaceChildren()
-  el('h2', root).textContent = 'Welcome'
+  el('h2', root).textContent = 'A Welcome Message'
   el('p', root, 'disclaimer').textContent = DISCLAIMER
   el('p', root, 'credit').textContent = 'Michael Huang, July 29, 2021'
   const play = el('button', root, 'play')

@@ -18,7 +18,8 @@ afterEach(() => root.remove())
 describe('title', () => {
   it('shows the disclaimer, the credit and two buttons', () => {
     void showTitle(root)
-    expect(q('h2')).not.toBeNull()
+    expect(q('h2').textContent).toBe('A Welcome Message')
+    expect(root.textContent).toContain('hence constitutes as fake.')
     expect(root.textContent).toContain('Job Interview is a satire, parody')
     expect(root.textContent).toContain('only for entertainment purposes.')
     expect(root.textContent).toContain('Michael Huang, July 29, 2021')

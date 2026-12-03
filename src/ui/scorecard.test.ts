@@ -73,11 +73,11 @@ describe('scorecard', () => {
     void showScorecard(root, state(), { instant: true })
     const rows = all('.rows li')
     expect(rows.map(rowText)).toEqual([
-      '+3Likable',
-      '+0Bought the right cookies',
-      '+1Name starts with A to I',
-      '+0Male',
-      '+0White',
+      '+3 Likable',
+      '+0 Bought the right cookies',
+      '+1 Name starts with A to I',
+      '+0 Male',
+      '+0 White',
     ])
     expect(rows[0].querySelector('.points')?.textContent).toBe('+3')
     expect(rows[0].querySelector('.label')?.textContent).toBe('Likable')
