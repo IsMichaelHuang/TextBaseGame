@@ -1,16 +1,13 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CUES, TICK, VOICES } from './notes.ts'
 import { createSound } from './sound.ts'
 import type { Cue, Speaker } from '../story/types.ts'
 
-interface FakeNode {
+interface FakeSource {
   connect: () => void
   disconnect: ReturnType<typeof vi.fn>
-}
-interface FakeSource extends FakeNode {
   type?: string
-  buffer?: unknown
   frequency: { setValueAtTime: ReturnType<typeof vi.fn> }
   start: ReturnType<typeof vi.fn>
   stop: ReturnType<typeof vi.fn>
@@ -95,7 +92,23 @@ function setup(initial: Record<string, string> = {}, state = 'running') {
   return { ...a, m, sound }
 }
 
-afterEach(() => vi.unstubAllGlobals())
+const added: EventListenerOrEventListenerObject[] = []
+const realAdd = document.addEventListener.bind(document)
+beforeEach(() => {
+  vi.spyOn(document, 'addEventListener').mockImplementation(
+    (type: string, fn: EventListenerOrEventListenerObject) => {
+      if (type === 'visibilitychange') added.push(fn)
+      realAdd(type, fn)
+    },
+  )
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  added.splice(0).forEach((f) =>
+    document.removeEventListener('visibilitychange', f),
+  )
+  vi.unstubAllGlobals()
+})
 
 const SPEAKERS = Object.keys(VOICES) as Speaker[]
 const CUE_NAMES = Object.keys(CUES) as Cue[]
@@ -158,23 +171,78 @@ describe('createSound', () => {
     process.off('unhandledRejection', seen)
     expect(seen).not.toHaveBeenCalled()
   })
-  it('limits the sources at the same time to 8', () => {
+  it('plays all notes of a cue while a beep plays', () => {
+    const { sound, sources } = setup()
+    sound.unlock()
+    sound.blip('demi')
+    sound.play('hired')
+    expect(sources).toHaveLength(1 + CUES.hired.length)
+    sources.forEach((s) => expect(s.start).toHaveBeenCalled())
+  })
+  it('plays two cues in a row completely', () => {
     const { sound, sources } = setup()
     sound.unlock()
     sound.play('hired')
     sound.play('hired')
-    expect(sources).toHaveLength(8)
+    expect(sources).toHaveLength(2 * CUES.hired.length)
+  })
+  it('skips a fifth beep and plays the next one after an end', () => {
+    const { sound, sources } = setup()
+    sound.unlock()
+    for (let i = 0; i < 4; i++) sound.blip('demi')
+    sound.blip('demi')
+    sound.tick()
+    expect(sources).toHaveLength(4)
     sources[0].onended?.()
     sound.blip('demi')
-    expect(sources).toHaveLength(9)
+    expect(sources).toHaveLength(5)
   })
-  it('skips a blip when 8 sources play and keeps them', () => {
+  it('plays nothing while the audio is not running', () => {
+    const { sound, sources, ctx } = setup()
+    sound.unlock()
+    ctx.state = 'suspended'
+    sound.play('hit')
+    sound.blip('demi')
+    sound.tick()
+    expect(sources).toHaveLength(0)
+    ctx.state = 'running'
+    sound.tick()
+    expect(sources).toHaveLength(TICK.length)
+  })
+  it('schedules the start and stop of a cue as in the table', () => {
     const { sound, sources } = setup()
     sound.unlock()
-    sound.play('hired')
-    sound.blip('demi')
-    expect(sources).toHaveLength(8)
-    sources.forEach((s) => expect(s.stop).toHaveBeenCalledTimes(1))
+    sound.play('coins')
+    CUES.coins.forEach((n, i) => {
+      expect(sources[i].start).toHaveBeenCalledWith(n.at)
+      expect(sources[i].stop).toHaveBeenCalledWith(n.at + n.len)
+    })
+  })
+  it('adds one listener after two failed starts and a good one', () => {
+    const { ctx } = setup()
+    const seen = vi.spyOn(document, 'addEventListener')
+    let tries = 0
+    const s = createSound({
+      storage: () => memory().storage,
+      audio: () => {
+        if (++tries < 3) throw new Error('no')
+        return ctx as unknown as AudioContext
+      },
+    })
+    s.unlock()
+    s.unlock()
+    s.unlock()
+    const calls = seen.mock.calls.filter((c) => c[0] === 'visibilitychange')
+    expect(calls).toHaveLength(1)
+    seen.mockRestore()
+  })
+  it('does not wake the audio in a hidden tab', () => {
+    const { sound, ctx } = setup({}, 'suspended')
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    sound.unlock()
+    sound.unlock()
+    expect(ctx.resume).not.toHaveBeenCalled()
+    hidden.mockRestore()
   })
   it('pauses when the tab is hidden and wakes when it shows', () => {
     const { sound, ctx } = setup()
@@ -188,9 +256,11 @@ describe('createSound', () => {
     expect(ctx.resume).toHaveBeenCalled()
     hidden.mockRestore()
   })
-  it('ignores a visibility change before unlock', () => {
+  it('does nothing on a visibility change before unlock', () => {
     const { ctx } = setup()
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
     document.dispatchEvent(new Event('visibilitychange'))
+    hidden.mockRestore()
     expect(ctx.suspend).not.toHaveBeenCalled()
   })
 })
@@ -291,6 +361,12 @@ describe('failures', () => {
   })
 })
 
+const every = () => [
+  ...Object.values(CUES).flat(),
+  ...TICK,
+  ...Object.values(VOICES),
+]
+
 describe('note table', () => {
   it('has an entry for each speaker and each cue', () => {
     expect(SPEAKERS.sort()).toEqual(
@@ -303,9 +379,7 @@ describe('note table', () => {
     CUE_NAMES.forEach((c) => expect(CUES[c].length).toBeGreaterThan(0))
   })
   it('ends every note in under 2 seconds', () => {
-    const all = [...Object.values(CUES).flat(), ...TICK,
-      ...Object.values(VOICES)]
-    all.forEach((x) => expect(x.at + x.len).toBeLessThan(2))
+    every().forEach((x) => expect(x.at + x.len).toBeLessThan(2))
   })
   it('keeps each voice between 30 and 45 ms', () => {
     Object.values(VOICES).forEach((v) => {
@@ -314,9 +388,7 @@ describe('note table', () => {
     })
   })
   it('keeps every volume above 0 and at most 1', () => {
-    const all = [...Object.values(CUES).flat(), ...TICK,
-      ...Object.values(VOICES)]
-    all.forEach((x) => {
+    every().forEach((x) => {
       expect(x.vol).toBeGreaterThan(0)
       expect(x.vol).toBeLessThanOrEqual(1)
       expect(x.from).toBeGreaterThan(0)

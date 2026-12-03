@@ -15,13 +15,15 @@ export interface SoundParts {
 
 const KEY = 'job-interview:muted'
 const VOLUME = 0.15
-const MAX_SOURCES = 8
+const MAX_SHORT = 4 // beeps and ticks at the same time
 const FADE = 0.004 // seconds, so that a note does not click
 
 export function createSound(parts: SoundParts): Sound {
   let ctx: AudioContext | undefined
   let master: GainNode | undefined
-  let active = 0
+  let noise: AudioBuffer | null = null
+  let short = 0
+  let listening = false
   let muted = false
   try {
     muted = parts.storage().getItem(KEY) === '1'
@@ -33,8 +35,8 @@ export function createSound(parts: SoundParts): Sound {
     if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {})
   }
 
-  function start(note: Note, noise: AudioBuffer | undefined) {
-    if (!ctx || !master || active >= MAX_SOURCES) return
+  function start(note: Note, counted: boolean) {
+    if (!ctx || !master) return
     const t = ctx.currentTime + note.at
     const end = t + note.len
     const gain = ctx.createGain()
@@ -44,19 +46,19 @@ export function createSound(parts: SoundParts): Sound {
     gain.gain.linearRampToValueAtTime(0, end)
     gain.connect(master)
     let src: OscillatorNode | AudioBufferSourceNode
-    if (note.wave === 'noise' && noise) {
+    if (note.wave === 'noise') {
       src = ctx.createBufferSource()
       src.buffer = noise
     } else {
       src = ctx.createOscillator()
-      src.type = note.wave === 'noise' ? 'square' : note.wave
+      src.type = note.wave
       src.frequency.setValueAtTime(note.from, t)
       src.frequency.exponentialRampToValueAtTime(note.to, end)
     }
     src.connect(gain)
-    active++
+    if (counted) short++
     src.onended = () => {
-      active--
+      if (counted) short--
       src.disconnect()
       gain.disconnect()
     }
@@ -64,17 +66,12 @@ export function createSound(parts: SoundParts): Sound {
     src.stop(end)
   }
 
-  function sing(notes: Note[]) {
-    if (muted || !ctx) return
+  // A cue always plays in full. A beep or a tick can be skipped.
+  function sing(notes: Note[], counted: boolean) {
+    if (muted || !ctx || ctx.state !== 'running') return
+    if (counted && short >= MAX_SHORT) return
     try {
-      let noise: AudioBuffer | undefined
-      if (notes.some((n) => n.wave === 'noise')) {
-        const size = Math.ceil(ctx.sampleRate)
-        noise = ctx.createBuffer(1, size, ctx.sampleRate)
-        const data = noise.getChannelData(0)
-        for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1
-      }
-      notes.forEach((n) => start(n, noise))
+      notes.forEach((n) => start(n, counted))
     } catch {
       // A broken audio system means a silent game.
     }
@@ -83,25 +80,33 @@ export function createSound(parts: SoundParts): Sound {
   return {
     unlock() {
       try {
-        if (!ctx) {
-          ctx = parts.audio()
-          master = ctx.createGain()
-          master.gain.value = muted ? 0 : VOLUME
-          master.connect(ctx.destination)
+        if (!listening) {
+          listening = true
           document.addEventListener('visibilitychange', () => {
             if (!ctx) return
             if (document.hidden) ctx.suspend().catch(() => {})
             else wake()
           })
         }
-        wake()
+        if (!ctx) {
+          const made = parts.audio()
+          const size = Math.ceil(made.sampleRate)
+          noise = made.createBuffer(1, size, made.sampleRate)
+          const data = noise.getChannelData(0)
+          for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1
+          ctx = made
+          master = ctx.createGain()
+          master.gain.value = muted ? 0 : VOLUME
+          master.connect(ctx.destination)
+        }
+        if (!document.hidden) wake()
       } catch {
         ctx = undefined
       }
     },
-    blip: (speaker) => sing([VOICES[speaker]]),
-    play: (cue) => sing(CUES[cue]),
-    tick: () => sing(TICK),
+    blip: (speaker) => sing([VOICES[speaker]], true),
+    play: (cue) => sing(CUES[cue], false),
+    tick: () => sing(TICK, true),
     get muted() {
       return muted
     },
