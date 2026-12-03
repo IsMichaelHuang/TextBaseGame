@@ -19,7 +19,8 @@ Each task follows the same steps, so the tasks list only what differs:
 
 - Create the package files: `package.json`, `package-lock.json`, `.nvmrc`.
 - Create the tool files: `.gitignore`, `tsconfig.json`,
-  `tsconfig.app.json`, `tsconfig.node.json`, `vite.config.ts`.
+  `tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.test.json`,
+  `vite.config.ts`.
 - Create the check files: `eslint.config.js`, `playwright.config.ts`,
   `scripts/check-limits.sh`, `.github/workflows/ci.yml`.
 - Create the page files: `index.html`, `src/main.ts`, `src/style.css`.
@@ -35,9 +36,13 @@ Each task follows the same steps, so the tasks list only what differs:
   never reuses a running portfolio server.
 - Vitest uses the `node` environment. A UI test asks for jsdom with
   `// @vitest-environment jsdom` on line 1.
+- `tsconfig.test.json` covers `src/test/` and `src/**/*.test.ts`, with
+  Node and browser types. `tsconfig.app.json` leaves those files out, so
+  that game code cannot use Node types.
 - npm scripts: `dev`, `build` (`tsc -b && vite build`), `lint`, `test`,
-  `test:e2e`, `check:limits`, and `verify`. `verify` runs lint, build,
-  test, test:e2e and check:limits in that order, and stops on a failure.
+  `test:e2e`, `check:limits`, and `verify`. `verify` runs lint, test,
+  test:e2e and check:limits in that order, and stops on a failure. The
+  build runs inside `test`, through `pretest`.
 - `check-limits.sh` exempts only `package-lock.json`,
   `docs/reference/*`, binary files, and pinned `uses:` lines. Its second
   line is a `# what:` comment, so that a search for scripts finds it.
@@ -49,7 +54,7 @@ Each task follows the same steps, so the tasks list only what differs:
   `src/art/`. It blocks `innerHTML`, `outerHTML` and
   `insertAdjacentHTML` everywhere.
 - The development dependencies include `jsdom`.
-- `pretest` runs the build, as in the portfolio. Each CI job has
+- `pretest` runs `npm run build`, as in the portfolio. Each CI job has
   `timeout-minutes: 15`.
 - `index.html` keeps the `h1` "Job Interview" on every screen.
 - `CLAUDE.md` holds the commands, the folder map, the script search

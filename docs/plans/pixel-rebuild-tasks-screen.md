@@ -254,7 +254,7 @@ export function showTitle(root: HTMLElement): Promise<void>
 export function askProfile(root: HTMLElement,
   previous?: Profile): Promise<Profile>
 export function showScorecard(root: HTMLElement, state: GameState,
-  options: { instant: boolean }): Promise<void>
+  options: { instant: boolean; onRow?(): void }): Promise<void>
 ```
 
 **Decisions**
@@ -352,8 +352,9 @@ export function createHud(root: HTMLElement): Hud
   - "Play again" goes to the form with the old answers, and the next game
     starts at $0.
   - After the win run, the score card says "Money left: $20".
-  - The page sends no request after it loads, and the console has no
-    error, also none from the Content-Security-Policy.
+  - The page sends no request to another site. After it loads, it can
+    only load its own font files. The console has no error, also none
+    from the Content-Security-Policy.
 - `access.spec.ts`: the win run works with the keyboard only. axe finds
   no WCAG 2.2 AA problem on the title, form, room, shop and score card.
 - `access.spec.ts` also makes sure that the focus is never on the page

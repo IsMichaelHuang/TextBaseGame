@@ -36,7 +36,8 @@ These apply to every task.
 - `src/story/` and the pure files in `src/art/` never use `document`,
   `window`, `canvas` or a timer.
 - Player text goes on the page with `textContent` only, never as HTML.
-- The game sends no network request after the page loads.
+- The game sends no request to another site. After the page loads, it
+  can only load its own font files.
 - Canvas: 320 by 180. Sprite frames: 76 high, 48 to 60 wide, and at most
   15 colors.
 - The 14 approved characters do not change. A test compares them pixel

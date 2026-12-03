@@ -127,6 +127,7 @@ export interface Sound {
   unlock(): void
   blip(speaker: Speaker): void
   play(cue: Cue): void
+  tick(): void                  // one score row
   muted: boolean
 }
 export interface SoundParts {
@@ -188,7 +189,7 @@ tests prove the logic, and the main agent listens to the real sound.
 - A pose lasts until the next line.
 - The dialogue box shows a portrait: the head of the speaker, cut from
   the sprite.
-- Each score row plays a short tick.
+- Each score row plays a short tick, through `onRow` and `Sound.tick`.
 - With motion off there is no shake, flash, wipe, particle, typing or
   counting. Poses, portraits and sound still work.
 
