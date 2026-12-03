@@ -1,5 +1,6 @@
-import type { Choice, GameState, Line, Room, RoomId } from '../types.ts'
+import type { Choice, GameState, Room, RoomId } from '../types.ts'
 import { isWhite } from '../profile.ts'
+import { say } from './say.ts'
 
 const STREETS: { id: string; room: RoomId; label: string }[] = [
   {
@@ -31,8 +32,6 @@ const STREETS: { id: string; room: RoomId; label: string }[] = [
       'who it is, but you think she is someone famous.',
   },
 ]
-
-const say = (text: string): Line => ({ speaker: 'narrator', text })
 
 export const crossroads: Room = {
   title: 'The Heart of Hollywood',
