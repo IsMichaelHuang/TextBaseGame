@@ -24,6 +24,7 @@
 }
 html {
   background: var(--bg);
+  scrollbar-gutter: stable;
 }
 body {
   margin: 0;
@@ -282,7 +283,7 @@ main,
   .dialogue-name {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: calc(44px + 0.75rem); /* a gap below "Next" */
     padding-right: 6rem;
   }
   .dialogue-next {

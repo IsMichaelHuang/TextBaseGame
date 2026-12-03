@@ -1,6 +1,7 @@
 import { ROOMS } from '../story/rooms/index.ts'
 import type { Cue, GameState } from '../story/types.ts'
 import { el } from './el.ts'
+import type { Motion } from './motion.ts'
 
 export interface Hud {
   set(state: GameState): void
@@ -10,11 +11,7 @@ export interface Hud {
 const HEARTS = 3
 const COUNT_MS = 500
 
-/** Motion is optional. Without it, the bar changes at once. */
-export function createHud(
-  root: HTMLElement,
-  motion: { readonly on: boolean } = { on: false },
-): Hud {
+export function createHud(root: HTMLElement, motion: Motion): Hud {
   const title = el('h2', root)
   const money = el('span', root, 'money')
   const hearts = el('div', root, 'hearts')
@@ -57,6 +54,13 @@ export function createHud(
     }
     frame()
   }
+
+  // Motion off ends a running count with the final value.
+  motion.onChange((on) => {
+    if (on || !target) return
+    stopCount()
+    money.textContent = target
+  })
 
   function setHearts(list: HTMLElement[], left: number, animate: boolean) {
     list.forEach((heart, i) => {

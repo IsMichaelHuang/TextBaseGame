@@ -191,7 +191,9 @@ export function createEffects(motion: Motion): Effects {
     },
     paintBars(g, now) {
       if (bars === null) return
-      const t = bars === 'still' ? 1 : Math.min(1, (now - bars) / BARS_MS)
+      const t = bars === 'still'
+        ? 1
+        : Math.max(0, Math.min(1, (now - bars) / BARS_MS))
       paintBars(g, Math.round(-H * (1 - t * t)))
     },
     paintCells(g, wipe) {

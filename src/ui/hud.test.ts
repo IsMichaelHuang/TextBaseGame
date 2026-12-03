@@ -3,6 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '../story/engine.ts'
 import type { GameState, Profile, RoomId } from '../story/types.ts'
 import { createHud, type Hud } from './hud.ts'
+import type { Motion } from './motion.ts'
+
+/** A motion that the test can switch. */
+function fakeMotion(start: boolean) {
+  const listeners: ((on: boolean) => void)[] = []
+  const motion: Motion = {
+    on: start,
+    toggle() {},
+    onChange: (l) => void listeners.push(l),
+  }
+  const set = (on: boolean) => {
+    motion.on = on
+    listeners.forEach((l) => l(on))
+  }
+  return { motion, set }
+}
 
 const profile: Profile = {
   name: 'Ann',
@@ -28,7 +44,7 @@ const full = (side: string) =>
 beforeEach(() => {
   root = document.createElement('div')
   document.body.replaceChildren(root)
-  hud = createHud(root)
+  hud = createHud(root, fakeMotion(false).motion)
 })
 
 describe('hud', () => {
@@ -138,17 +154,14 @@ describe('hud', () => {
 })
 
 describe('hud with motion', () => {
-  let on = true
+  let fake = fakeMotion(true)
+  const turn = (on: boolean) => fake.set(on)
   beforeEach(() => {
     vi.useFakeTimers()
-    on = true
+    fake = fakeMotion(true)
     root = document.createElement('div')
     document.body.replaceChildren(root)
-    hud = createHud(root, {
-      get on() {
-        return on
-      },
-    })
+    hud = createHud(root, fake.motion)
   })
   afterEach(() => vi.useRealTimers())
 
@@ -182,8 +195,18 @@ describe('hud with motion', () => {
     expect(q('.money').textContent).toBe('$40')
   })
 
+  it('ends a running count at once when motion goes off', () => {
+    hud.set(room('taxcula'))
+    hud.apply('coins', room('taxcula', { money: 40 }))
+    vi.advanceTimersByTime(100)
+    expect(q('.money').textContent).not.toBe('$40')
+    turn(false)
+    expect(q('.money').textContent).toBe('$40')
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('changes at once when motion is off', () => {
-    on = false
+    turn(false)
     hud.set(room('taxcula'))
     hud.apply('coins', room('taxcula', { money: 40 }))
     expect(q('.money').textContent).toBe('$40')
@@ -194,7 +217,7 @@ describe('hud with motion', () => {
     expect(root.querySelectorAll('.break')).toHaveLength(0)
     hud.apply('hurt', room('techlead', { fight: { player: 2, techLead: 3 } }))
     expect(root.querySelectorAll('.you .heart.off.break')).toHaveLength(1)
-    on = false
+    turn(false)
     hud.apply('hit', room('techlead', { fight: { player: 2, techLead: 2 } }))
     expect(root.querySelectorAll('.techlead .heart.off')).toHaveLength(1)
     expect(root.querySelectorAll('.techlead .break')).toHaveLength(0)

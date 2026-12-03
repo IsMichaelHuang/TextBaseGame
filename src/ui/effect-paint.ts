@@ -60,22 +60,23 @@ export function paintBars(g: CanvasRenderingContext2D, dy: number): void {
   g.fillRect(0, dy + CROSS_Y, 320, 1)
 }
 
-const WIDTHS = [4, 2, 1, 2]
+const WIDTHS = [6, 4, 2, 4]
 
-/** A coin of 4 by 4 pixels. It turns: the width goes 4, 2, 1, 2. */
+/** A coin of 6 by 6 pixels. It turns: the width goes 6, 4, 2, 4. */
 export function paintCoin(g: CanvasRenderingContext2D, cx: number, cy: number,
   turn: number, color: string): void {
   const w = WIDTHS[((turn % 4) + 4) % 4]
-  const x = Math.round(cx) - 2 + (4 - w) / 2
-  const y = Math.round(cy) - 2
+  const x = Math.round(cx) - 3 + (6 - w) / 2
+  const y = Math.round(cy) - 3
   g.fillStyle = '#7a4a10'
-  g.fillRect(x, y, w, 4)
+  g.fillRect(x, y, w, 6)
   g.fillStyle = color
-  if (w === 4) g.fillRect(x + 1, y + 1, 2, 2)
-  else g.fillRect(x, y + 1, w, 2)
-  if (w === 4) {
+  if (w === 2) g.fillRect(x, y + 1, 2, 4)
+  else g.fillRect(x + 1, y + 1, w - 2, 4)
+  if (w === 6) {
     g.fillStyle = '#fff4b0'
-    g.fillRect(x + 1, y + 1, 1, 1)
+    g.fillRect(x + 1, y + 1, 2, 1)
+    g.fillRect(x + 1, y + 2, 1, 1)
   }
 }
 

@@ -8,14 +8,28 @@ const picture = (page: Page) =>
   )
 const money = (page: Page) => page.locator('.money')
 
-/** Two pictures of the canvas, 600 ms apart. */
+/** Waits until the canvas shows the same picture in a row: no wipe or
+ *  other effect runs. A pair is 60 ms apart, so a breath step is rare. */
+async function settled(page: Page) {
+  await expect(async () => {
+    const a = await picture(page)
+    await page.waitForTimeout(60) // the gap between the two pictures
+    const b = await picture(page)
+    await page.waitForTimeout(60)
+    const c = await picture(page)
+    expect(a === b && b === c).toBe(true)
+  }).toPass()
+}
+
+/** Two pictures of the canvas, 600 ms apart. The test measures time. */
 async function twoPictures(page: Page) {
   const first = await picture(page)
   await page.waitForTimeout(600)
   return [first, await picture(page)]
 }
 
-/** The picture changes at some time in a second. Breathing is slow. */
+/** The picture changes at some time in a second. Breathing is slow.
+ *  The fixed waits measure time itself. */
 async function moves(page: Page) {
   const first = await picture(page)
   const seen = [first]
@@ -82,7 +96,7 @@ async function forward(page: Page) {
   const next = page.locator('.dialogue-next')
   if (await next.isVisible()) await next.click()
   else {
-    await page.waitForTimeout(400)
+    await page.waitForTimeout(400) // the 300 ms lock of the choices
     await page.locator('.choices button').first().click()
   }
   await page.waitForTimeout(300)
@@ -114,7 +128,8 @@ test('muted in the middle of a game, the page makes no new sound', async ({
   await expect(page.getByRole('button', { name: 'Sound' }))
     .toHaveAttribute('aria-pressed', 'false')
   const before = await count()
-  // More lines, with typing and a choice.
+  // More lines, with typing and a choice. The fixed waits in `forward`
+  // give the typing time to run, so that a sound could start.
   for (let i = 0; i < 4; i++) await forward(page)
   expect(await count()).toBe(before)
   await page.getByRole('button', { name: 'Sound' }).click()
@@ -144,12 +159,12 @@ test('during a wipe the focus stays on the controls', async ({ page }) => {
   for (let i = 0; i < 3; i++) await page.locator('.dialogue-next').click()
   const buttons = page.locator('.choices button')
   await expect(buttons.first()).toBeFocused()
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(400) // the choices ignore a click for 300 ms
   await watchFocus(page)
   await buttons.first().click() // a new room: the wipe starts
   await expect(page.locator('.hud h2')).toHaveText('North: Tax Collector')
   await expect(page.locator('.dialogue-next')).toBeFocused()
-  await page.waitForTimeout(700) // the wipe is over by now
+  await settled(page) // the wipe is over
   expect(await lost(page)).toBe(0)
   await expect(page.locator('.dialogue-next')).toBeFocused()
 })
@@ -171,7 +186,7 @@ async function enterToScouts(page: Page, gap: number) {
     await page.waitForTimeout(gap)
   }
   await expect(title).toHaveText('Further West: Girl Scouts')
-  await page.waitForTimeout(900) // a wipe is over by now
+  await settled(page)
   return page.evaluate(TOP_LEFT)
 }
 

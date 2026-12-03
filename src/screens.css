@@ -65,10 +65,22 @@
 }
 .option input {
   flex: none;
+  appearance: none;
   width: 1.5rem;
   height: 1.5rem;
   margin: 0;
-  accent-color: var(--gold);
+  border: 3px solid var(--edge);
+  border-radius: 50%;
+  background: var(--ink);
+}
+/* A gold center when selected. */
+.option input:checked {
+  border-color: var(--gold);
+  background: radial-gradient(var(--gold) 0 45%, var(--ink) 50%);
+}
+.option input:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
 }
 .option:has(input:checked) {
   border-color: var(--gold);

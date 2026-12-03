@@ -129,11 +129,11 @@ describe('the animation loop', () => {
     stage.show(alley)
     stage.cue('coins', game())
     vi.advanceTimersByTime(100)
-    expect(rects(4, 4).length).toBeGreaterThan(0)
+    expect(rects(6, 6).length).toBeGreaterThan(0)
     off()
     g.fillRect.mockClear()
     vi.advanceTimersByTime(100)
-    expect(g.fillRect.mock.calls.filter((c) => c[3] === 4 && c[2] <= 4))
+    expect(g.fillRect.mock.calls.filter((c) => c[3] === 6 && c[2] <= 6))
       .toEqual([])
     idle()
   })
@@ -248,6 +248,20 @@ describe('the flash and the pile', () => {
     expect(rects(12, 10)).toHaveLength(0)
   })
 
+  it('shows 12 boxes after 12 fast purchases, and the loop ends', () => {
+    const { stage } = setup()
+    stage.show(viewOf('cookie-table'))
+    for (let n = 1; n <= 12; n++) {
+      stage.cue('cookie', game(n))
+      vi.advanceTimersByTime(30)
+    }
+    vi.advanceTimersByTime(1000)
+    idle()
+    g.fillRect.mockClear()
+    stage.setPoses({})
+    expect(rects(12, 10)).toHaveLength(12)
+  })
+
   it('drops a new box in about 250 ms', () => {
     const { stage } = setup()
     stage.show(viewOf('cookie-table'))
@@ -316,7 +330,7 @@ describe('the rest', () => {
     stage.show(alley)
     stage.cue('coins', game())
     vi.advanceTimersByTime(200)
-    expect(rects(4, 4).length).toBeGreaterThan(0)
+    expect(rects(6, 6).length).toBeGreaterThan(0)
     vi.advanceTimersByTime(1000)
     idle()
   })
