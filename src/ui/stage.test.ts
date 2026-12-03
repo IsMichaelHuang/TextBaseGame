@@ -35,10 +35,33 @@ const hide = (hidden: boolean) =>
     configurable: true,
   })
 
+const scouts: View = {
+  scene: 'cookie-table',
+  actors: [
+    { who: 'extra', sprite: 'sarah', x: 24, flip: false },
+    { who: 'other', sprite: 'scout-leader', x: 104, flip: false },
+    { who: 'player', sprite: 'look-1', x: 190, flip: true },
+  ],
+}
+/** The offset of each body, in drawing order. A body starts at row 0. */
+const bodyOffsets = () =>
+  g.drawImage.mock.calls.filter((c) => c.length === 9 && c[2] === 0)
+    .map((c) => c[6] as number)
+
 function setup(on = true) {
-  const motion: Motion = { on, toggle() {}, onChange() {} }
+  const listeners: ((on: boolean) => void)[] = []
+  const motion: Motion = {
+    on,
+    toggle() {},
+    onChange: (l) => void listeners.push(l),
+  }
   const canvas = document.createElement('canvas')
-  return { motion, canvas, stage: createStage(canvas, motion) }
+  return {
+    motion,
+    listeners,
+    canvas,
+    stage: createStage(canvas, motion),
+  }
 }
 
 beforeEach(() => {
@@ -122,5 +145,53 @@ describe('createStage', () => {
     g.drawImage.mockClear()
     vi.advanceTimersByTime(520)
     expect(posed()).toBe(false)
+  })
+  it('gives no pose to an extra', () => {
+    const { stage } = setup()
+    stage.show(scouts)
+    vi.mocked(getSprite).mockClear()
+    stage.setPoses({ player: 'kick', other: 'hit' })
+    expect(getSprite).not.toHaveBeenCalledWith('sarah', expect.anything())
+    expect(getSprite).toHaveBeenCalledWith('scout-leader', 'hit')
+    expect(getSprite).toHaveBeenCalledWith('look-1', 'kick')
+  })
+  it('stands everyone at offset 0 with motion off', () => {
+    const { stage } = setup(false)
+    stage.show(view)
+    expect(bodyOffsets()).toEqual([0, 0])
+  })
+  it('breathes: offsets flip on each tick, opposite for the two', () => {
+    const { stage } = setup()
+    stage.show(view)
+    expect(bodyOffsets()).toEqual([0, 1])
+    g.drawImage.mockClear()
+    vi.advanceTimersByTime(519)
+    expect(g.drawImage).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(bodyOffsets()).toEqual([1, 0])
+    g.drawImage.mockClear()
+    vi.advanceTimersByTime(520)
+    expect(bodyOffsets()).toEqual([0, 1])
+  })
+  it('draws at once when motion changes, if it shows something', () => {
+    const { stage, listeners } = setup()
+    listeners[0](false)
+    expect(g.drawImage).not.toHaveBeenCalled()
+    stage.show(view)
+    g.drawImage.mockClear()
+    listeners[0](false)
+    expect(g.drawImage).toHaveBeenCalled()
+  })
+  it('draws all shadows before any person', () => {
+    const { stage } = setup()
+    g.fillRect.mockClear()
+    stage.show(view)
+    const shadows = g.fillRect.mock.calls
+      .map((c, i) => [c, g.fillRect.mock.invocationCallOrder[i]] as const)
+      .filter(([c]) => c[0] === 10 && c[1] === 71)
+      .map(([, order]) => order)
+    const firstSprite = g.drawImage.mock.invocationCallOrder[1]
+    expect(shadows).toHaveLength(2)
+    expect(Math.max(...shadows)).toBeLessThan(firstSprite)
   })
 })

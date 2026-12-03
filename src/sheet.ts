@@ -4,7 +4,7 @@ import { staging } from './art/staging.ts'
 import { newGame } from './story/engine.ts'
 import { createMotion } from './ui/motion.ts'
 import { createStage } from './ui/stage.ts'
-import { toCanvas } from './ui/bitmap.ts'
+import { sceneCanvas, toCanvas } from './ui/bitmap.ts'
 
 const SCALE = 3
 const SCENE_SCALE = 2
@@ -24,18 +24,7 @@ for (const id of Object.keys(SPRITES) as SpriteId[]) {
 }
 
 for (const id of Object.keys(SCENES) as SceneId[]) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 320
-  canvas.height = 180
-  const g = canvas.getContext('2d')
-  SCENES[id]({
-    rect(x, y, w, h, color) {
-      if (!g) return
-      g.fillStyle = color
-      g.fillRect(x, y, w, h)
-    },
-  })
-  show(canvas, id, SCENE_SCALE)
+  show(sceneCanvas(SCENES[id]), id, SCENE_SCALE)
 }
 
 // Count Taxcula and Look 1 on the street, as the game shows them.
