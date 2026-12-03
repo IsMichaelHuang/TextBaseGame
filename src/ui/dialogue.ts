@@ -18,7 +18,12 @@ const pieces = new Intl.Segmenter()
 export function createDialogue(
   root: HTMLElement,
   names: Record<Speaker, string>,
+  portraitOf: (speaker: Speaker) => HTMLCanvasElement | null = () => null,
 ): Dialogue {
+  // The head of the speaker. The narrator has none.
+  const frame = el('div', root, 'dialogue-portrait')
+  frame.setAttribute('aria-hidden', 'true')
+  frame.hidden = true
   const name = el('div', root, 'dialogue-name')
   const text = el('p', root, 'dialogue-text')
   text.setAttribute('aria-hidden', 'true')
@@ -67,6 +72,9 @@ export function createDialogue(
         chars = [...pieces.segment(line.text)].map((p) => p.segment)
         const who = line.speaker === 'narrator' ? '' : names[line.speaker]
         name.textContent = who
+        const head = portraitOf(line.speaker)
+        frame.hidden = !head
+        if (head) frame.replaceChildren(head)
         live.textContent = who ? `${who}: ${line.text}` : line.text
         show(0)
         options.onLine?.(line)

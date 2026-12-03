@@ -231,4 +231,24 @@ describe('dialogue', () => {
     expect(typed()).toBe('Again')
     expect(root.querySelectorAll('button').length).toBe(1)
   })
+
+  it('shows the portrait of the speaker, and none for the narrator', () => {
+    const heads = { taxcula: document.createElement('canvas') }
+    const d = createDialogue(root, names, (who) =>
+      who === 'taxcula' ? heads.taxcula : null,
+    )
+    void d.play([say('Hi'), say('Quiet', 'narrator')], opts({ instant: true }))
+    const frame = q('.dialogue-portrait')
+    expect(frame.hidden).toBe(false)
+    expect(frame.getAttribute('aria-hidden')).toBe('true')
+    expect(frame.firstChild).toBe(heads.taxcula)
+    next().click()
+    expect(frame.hidden).toBe(true)
+  })
+
+  it('has no portrait without a portrait function', () => {
+    const d = createDialogue(root, names)
+    void d.play([say('Hi')], opts({ instant: true }))
+    expect(q('.dialogue-portrait').hidden).toBe(true)
+  })
 })

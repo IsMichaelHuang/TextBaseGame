@@ -25,15 +25,20 @@ describe('result', () => {
       {
         speaker: 'narrator',
         text: 'Congratulations. Winner. Winner. Chicken Dinner!',
+        poses: { player: 'cheer', other: 'nod' },
       },
     ])
     expect(step.state.hired).toBe(true)
   })
 
   it('tells a loss, also after jail', () => {
-    for (const over of [{}, { jailed: true, hired: false }]) {
-      const lines = enter(over).lines
-      expect(lines).toEqual([{ speaker: 'narrator', text: 'You Lose' }])
-    }
+    const lose = (poses: object) => [
+      { speaker: 'narrator', text: 'You Lose', poses },
+    ]
+    // A rejection has no officer, so only the player reacts.
+    expect(enter({}).lines).toEqual(lose({ player: 'sad' }))
+    expect(enter({ jailed: true, hired: false }).lines).toEqual(
+      lose({ player: 'sad', other: 'angry' }),
+    )
   })
 })

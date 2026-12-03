@@ -7,7 +7,14 @@ the browser. It uses TypeScript and Vite.
 
 You can play the game now. The story is complete, from the title to
 the score card. The game has 11 scenes, from the hills to the jail cell.
-Sound and motion effects come later.
+Each person has poses, and every hit, coin and cookie box has a small
+animation and a sound.
+
+The header has two buttons. "Motion" turns the shake, the flash, the
+wipe, the coins, the confetti and the typing on or off. It follows your
+system setting until you press it. "Sound" turns the sound on or off,
+and the game remembers your choice. With Motion off, the poses, the
+portraits and the sound still work.
 
 ## Run it
 

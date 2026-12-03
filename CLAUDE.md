@@ -23,8 +23,9 @@ original is on the `legacy` branch. The plan is in `docs/plans/`.
     table for the cues. It has no browser code.
   - `src/audio/` holds the sound effects and the note table. It makes
     them with Web Audio and no files.
-  - `src/ui/` holds the browser parts: stage, dialogue, choices, title,
-    form, score card, top bar and `app.ts`, which connects them.
+  - `src/ui/` holds the browser parts: stage, stage effects, portrait,
+    dialogue, choices, title, form, score card, top bar, the Motion and
+    Sound buttons, and `app.ts`, which connects them.
   - `src/style.css` and `src/screens.css` hold the look.
   - `src/test/` holds test helpers.
 - `e2e/` holds the Playwright tests.
