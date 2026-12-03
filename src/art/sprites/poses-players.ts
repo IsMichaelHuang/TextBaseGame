@@ -1,7 +1,8 @@
 import type { MaterialId } from '../materials.ts'
 import type { Shape, SpriteDef } from '../render.ts'
-import { mood, type Mood } from './faces.ts'
+import { mood, type Mood, type MouthColors } from './faces.ts'
 import {
+  along,
   hand,
   join,
   lean,
@@ -11,6 +12,7 @@ import {
   turn,
   warp,
   type Part,
+  type Pt,
 } from './move.ts'
 import { head, legs, suit } from './parts.ts'
 import { LOOKS, PAPER, PAPER_LINES, type PlayerId } from './players.ts'
@@ -23,17 +25,24 @@ interface Kit {
   /** The head with its hair and the face of a mood. */
   head(face: Mood): Part
   torso: Part
+  /** A sleeve from one point to another. */
+  arm(a: Pt, b: Pt): Shape
   legs: Shape[]
   /** The paper and its lines, moved from the standing place. */
   paper(dx: number, dy: number, degrees?: number): Part
 }
 
 const HIPS = 46
-/** A head moves as one group when the body leans. */
-const along = (p: Part, k: number, dy = 0) =>
-  shift(p, Math.round(k * (HIPS - 12)), dy)
+/**
+ * Look 2 has no spare color in hurt and cheer. Without these changes the
+ * merge to 15 colors takes the hair. Its sleeves have no shadow and its
+ * mouth uses the colors of its suit.
+ */
+const TIGHT = ['look-2 hurt', 'look-2 cheer']
+const TIGHT_MOUTH: MouthColors = { inside: '#862050', teeth: '#fffbe8' }
 
-function kit(id: PlayerId): Kit {
+function kit(id: PlayerId, pose: string): Kit {
+  const tight = TIGHT.includes(`${id} ${pose}`)
   const [skin, jacket, tie, hair, extras = {}] = LOOKS[id]
   const { trousers = jacket, backHair = [], dots = [] } = extras
   return {
@@ -43,9 +52,13 @@ function kit(id: PlayerId): Kit {
     head: (face) =>
       part(
         [...backHair, ...head(skin), ...hair],
-        [...mood(face, skin, 25, 12, extras), ...dots],
+        [
+          ...mood(face, skin, 25, 12, extras, tight ? TIGHT_MOUTH : {}),
+          ...dots,
+        ],
       ),
     torso: part(suit(jacket, tie)),
+    arm: (a, b) => limb(jacket, a, b, tight ? { flat: 1 } : undefined),
     legs: legs(trousers, 'black'),
     paper: (dx, dy, degrees = 0) => {
       const p = shift(part([PAPER], PAPER_LINES), dx, dy)
@@ -75,12 +88,12 @@ const POSE_DEFS: Record<'kick' | 'hurt' | 'cheer' | 'sad', PoseDef> = {
         [[44, 45, 1, 8, '#524c66']],
       )
       const upper = join(
-        part([limb(k.jacket, [34, 29, 3], [42, 25, 2.6])]),
+        part([k.arm([34, 29, 3], [42, 25, 2.6])]),
         k.torso,
         k.paper(6, -26),
         part([hand(k.skin, 44, 24.5)]),
         part([
-          limb(k.jacket, [14.5, 29, 3.4], [8, 37, 2.9]),
+          k.arm([14.5, 29, 3.4], [8, 37, 2.9]),
           hand(k.skin, 7, 40),
         ]),
       )
@@ -88,7 +101,7 @@ const POSE_DEFS: Record<'kick' | 'hurt' | 'cheer' | 'sad', PoseDef> = {
         part(k.legs.slice(0, 2)),
         kicking,
         lean(upper, HIPS, LEAN_KICK),
-        along(k.head('determined'), LEAN_KICK),
+        along(k.head('determined'), HIPS, LEAN_KICK),
       )
     },
   },
@@ -99,21 +112,21 @@ const POSE_DEFS: Record<'kick' | 'hurt' | 'cheer' | 'sad', PoseDef> = {
       const upper = join(
         k.torso,
         part([
-          limb(k.jacket, [14.5, 29, 3.4], [8, 37, 2.9]),
+          k.arm([14.5, 29, 3.4], [8, 37, 2.9]),
           hand(k.skin, 7, 40),
         ]),
       )
       // The raised arm is in front of the face, so it comes last.
       const raised = part([
-        limb(k.jacket, [31.5, 29, 3], [38, 24, 2.8]),
-        limb(k.jacket, [38, 24, 2.8], [33, 17, 2.6]),
+        k.arm([31.5, 29, 3], [38, 24, 2.8]),
+        k.arm([38, 24, 2.8], [33, 17, 2.6]),
         hand(k.skin, 31.5, 13.5),
       ])
       return join(
         part(k.legs),
         lean(upper, HIPS, LEAN_HURT),
         k.paper(8, -30, 25),
-        along(k.head('hurt'), LEAN_HURT),
+        along(k.head('hurt'), HIPS, LEAN_HURT),
         raised,
       )
     },
@@ -124,15 +137,15 @@ const POSE_DEFS: Record<'kick' | 'hurt' | 'cheer' | 'sad', PoseDef> = {
     build: (k) => {
       const upper = join(
         part([
-          limb(k.jacket, [34, 29, 3], [41, 17, 2.8]),
-          limb(k.jacket, [41, 17, 2.8], [42, 9, 2.6]),
+          k.arm([34, 29, 3], [41, 17, 2.8]),
+          k.arm([41, 17, 2.8], [42, 9, 2.6]),
         ]),
         k.torso,
         k.paper(3, -32),
         part([hand(k.skin, 42, 8)]),
         part([
-          limb(k.jacket, [14.5, 29, 3.4], [8, 17, 3]),
-          limb(k.jacket, [8, 17, 3], [7, 9, 2.7]),
+          k.arm([14.5, 29, 3.4], [8, 17, 3]),
+          k.arm([8, 17, 3], [7, 9, 2.7]),
           hand(k.skin, 6.5, 6.5),
         ]),
       )
@@ -146,11 +159,11 @@ const POSE_DEFS: Record<'kick' | 'hurt' | 'cheer' | 'sad', PoseDef> = {
       const low = (p: Part) =>
         warp(p, (x, y) => [x + 0.06 * (HIPS - y), HIPS - (HIPS - y) * 0.88])
       const upper = join(
-        part([limb(k.jacket, [34, 31, 3], [37, 45, 2.6])]),
+        part([k.arm([34, 31, 3], [37, 45, 2.6])]),
         low(k.torso),
         k.paper(-1, 14),
         part([hand(k.skin, 37, 48.5)]),
-        part([limb(k.jacket, [14.5, 31, 3.4], [12.5, 43.5, 2.9])]),
+        part([k.arm([14.5, 31, 3.4], [12.5, 43.5, 2.9])]),
         part([hand(k.skin, 12.5, 47)]),
       )
       return join(part(k.legs), upper, shift(k.head('sad'), 3, 4))
@@ -159,10 +172,9 @@ const POSE_DEFS: Record<'kick' | 'hurt' | 'cheer' | 'sad', PoseDef> = {
 }
 
 export function playerPoses(id: PlayerId): Record<string, SpriteDef> {
-  const k = kit(id)
   return Object.fromEntries(
     Object.entries(POSE_DEFS).map(([name, { width, build }]) => {
-      const { shapes, dots } = build(k)
+      const { shapes, dots } = build(kit(id, name))
       return [name, { width, shapes, dots }]
     }),
   )

@@ -1,10 +1,25 @@
 import { staging } from '../staging.ts'
-import { createEngine, newGame } from '../../story/engine.ts'
+import { createEngine } from '../../story/engine.ts'
 import { ROOMS } from '../../story/rooms/index.ts'
-import type { Line, Look, RoomId } from '../../story/types.ts'
+import type { Look, Profile, Step } from '../../story/types.ts'
 import { SPRITE_HEIGHT, type Bitmap } from '../render.ts'
 import { getSprite, POSES, type SpriteId } from './index.ts'
 
+// Colors of the face and of effects. A pose may add them.
+const EFFECTS = new Set([
+  '#ffffff', // teeth and eyes
+  '#7d1428', // the inside of a mouth
+  '#5c9ce8', // a tear
+  '#9c6238', // coffee
+  '#6b3c2a', // coffee
+])
+// The merge to 15 colors dropped these colors of the person from the
+// standing sprite. The pose keeps them, and it keeps the hair as it is.
+const MERGED_AWAY: Record<string, string[]> = {
+  'look-2 cheer': ['#2a2a3e'], // a shadow of the jacket
+  'taxcula hit': ['#524c66'], // the light of a shoe
+  'techlead hit': ['#ffd9ae', '#7d5634'], // skin light, the laptop
+}
 const PLAYER_POSES = ['kick', 'hurt', 'cheer', 'sad']
 // The 31 poses, typed out by hand.
 const LIST: Partial<Record<SpriteId, string[]>> = {
@@ -73,6 +88,18 @@ describe('the poses', () => {
       expect(new Set(b.pixels.filter(Boolean)).size).toBeLessThanOrEqual(15)
     })
 
+    it('keeps the colors of its person', () => {
+      const own = new Set(stand.pixels)
+      const gone = MERGED_AWAY[`${id} ${pose}`] ?? []
+      const count = new Map<string | null, number>()
+      for (const c of b.pixels) count.set(c, (count.get(c) ?? 0) + 1)
+      const foreign = [...count]
+        .filter(([c, n]) => c && n >= 12)
+        .filter(([c]) => ![...own, ...EFFECTS, ...gone].includes(c))
+        .map(([c]) => c)
+      expect(foreign).toEqual([])
+    })
+
     it('leaves the left and right edges empty', () => {
       for (let y = 0; y < b.height; y++) {
         expect(b.pixels[y * b.width]).toBeNull()
@@ -81,9 +108,10 @@ describe('the poses', () => {
     })
 
     it('keeps the feet on the ground', () => {
-      if (pose === 'kick') return
       const low = (x: Bitmap) => rows(x).slice(-1)[0]
-      expect(Math.abs(low(b) - low(stand))).toBeLessThanOrEqual(1)
+      // The kick lifts one foot, and the standing foot stays on the row.
+      const max = pose === 'kick' ? 0 : 1
+      expect(Math.abs(low(b) - low(stand))).toBeLessThanOrEqual(max)
     })
 
     it('keeps the body in place', () => {
@@ -101,35 +129,44 @@ describe('the poses', () => {
 })
 
 describe('the poses of the story', () => {
-  it('exist for the person on the stage', () => {
+  it('are the 31 poses, no more and no less', () => {
     const engine = createEngine(ROOMS)
+    const used = new Set<string>()
     const missing = new Set<string>()
-    const check = (rooms: RoomId[], lines: Line[], look: Look) => {
-      for (const { poses } of lines) {
-        if (!poses) continue
-        for (const [who, pose] of Object.entries(poses)) {
-          const found = rooms.some((room) => {
-            const state = { ...newGame(profile(look)), room }
-            const actor = staging(state).actors.find((a) => a.who === who)
-            return actor && (POSES[actor.sprite]?.[pose] || false)
-          })
-          if (!found) missing.add(`${rooms.join(' or ')}: ${who} ${pose}`)
+    const profiles = (look: Look): Profile[] =>
+      ['Ann', 'Zed'].flatMap((name) =>
+        (['male', 'female', 'other'] as const).flatMap((gender) =>
+          ['white', 'Asian'].flatMap((ethnicity) =>
+            [true, false].map((likable) => ({
+              name,
+              gender,
+              ethnicity,
+              likable,
+              look,
+            })),
+          ),
+        ),
+      )
+    // The app shows staging(step.state) with the lines of the step.
+    const check = (step: Step) => {
+      const view = staging(step.state)
+      for (const { poses } of step.lines) {
+        for (const [who, pose] of Object.entries(poses ?? {})) {
+          const actor = view.actors.find((a) => a.who === who)
+          if (actor && POSES[actor.sprite]?.[pose]) {
+            used.add(`${actor.sprite} ${pose}`)
+          } else {
+            missing.add(`${step.state.room}: ${who} ${pose}`)
+          }
         }
       }
     }
-    const profile = (look: Look) => ({
-      name: 'Ann',
-      gender: 'male' as const,
-      ethnicity: 'white',
-      likable: true,
-      look,
-    })
     for (const look of [1, 2, 3, 4, 5, 6] as const) {
-      for (const likable of [true, false]) {
-        const first = engine.start({ ...profile(look), likable })
+      for (const profile of profiles(look)) {
+        const first = engine.start(profile)
+        check(first)
         const seen = new Set<string>()
         const stack = [first.state]
-        check([first.state.room], first.lines, look)
         while (stack.length) {
           const s = stack.pop()!
           const key = JSON.stringify(s)
@@ -137,12 +174,13 @@ describe('the poses of the story', () => {
           seen.add(key)
           for (const c of engine.choices(s)) {
             const step = engine.pick(s, c.id)
-            check([s.room, step.state.room], step.lines, look)
+            check(step)
             stack.push(step.state)
           }
         }
       }
     }
     expect([...missing]).toEqual([])
+    expect([...used].sort()).toEqual(ALL.map((a) => a.join(' ')).sort())
   })
 })

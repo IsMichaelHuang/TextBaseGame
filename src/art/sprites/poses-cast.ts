@@ -1,7 +1,8 @@
 import type { Dot, SpriteDef } from '../render.ts'
 import * as demi from './demi.ts'
-import { mood } from './faces.ts'
+import { mood, MOUTH, O, W } from './faces.ts'
 import {
+  along,
   bend,
   hand,
   join,
@@ -18,18 +19,11 @@ import * as taxcula from './taxcula.ts'
 import * as techlead from './techlead.ts'
 
 const FLAT = { flat: 1 } as const
-const O = '#1b1126'
-const W = '#ffffff'
-const MOUTH = '#7d1428'
 const def = (width: number, p: Part): SpriteDef => ({
   width,
   shapes: p.shapes,
   dots: p.dots,
 })
-/** A head moves as one group when the body leans. */
-const along = (p: Part, pivot: number, k: number, dy = 0) =>
-  shift(p, Math.round(k * (pivot - 12)), dy)
-
 // ---- Count Taxcula: a kick between the legs ------------------------------
 
 /** A wide white eye with a small pupil. `at` is its left column. */
@@ -72,6 +66,7 @@ function taxculaHit(): SpriteDef {
     [31, 22, 3, 1, '#c9283c'],
   ]
   const skull = part(taxcula.HEAD, face)
+  // The ledger drifts to the right and turns by 35 degrees.
   const falling = turn(
     shift(part(taxcula.LEDGER.slice(0, 1), taxcula.LEDGER_LINES), 26, -3),
     50,
@@ -110,13 +105,17 @@ function techleadHit(): SpriteDef {
       hand('fair', 9, 30.5),
     ]),
   )
+  // The mug turns 65 degrees so that its mouth faces right. Then it moves
+  // to the end of the raised arm.
   const mug = turn(part(techlead.CUP), 45.5, 27, 65)
+  // The sign falls to the lower left and turns by 24 degrees.
   const sign = turn(
     shift(part(techlead.LAPTOP.slice(0, 1), techlead.LOGO), 3, 11),
     15,
     57.5,
     24,
   )
+  // Drops of coffee as (x, y, width, height), around the mouth of the mug.
   const coffee = part(
     [],
     [

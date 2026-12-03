@@ -99,3 +99,7 @@ export const hand = (m: MaterialId, x: number, y: number, r = 2.8): Shape => [
 /** Leans and squashes a group, to bend a body forward. */
 export const bend = (p: Part, pivot: number, k: number, squash: number) =>
   warp(p, (x, y) => [x + k * (pivot - y), pivot - (pivot - y) * squash])
+
+/** Moves a head as one group when the body leans around `pivot`. */
+export const along = (p: Part, pivot: number, k: number, dy = 0) =>
+  shift(p, Math.round(k * (pivot - 12)), dy)

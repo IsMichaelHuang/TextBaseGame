@@ -12,7 +12,12 @@ export type Mood =
   | 'friendly'
   | 'closed'
 
-interface Ctx {
+/** Colors of the mouth. A pose can change them to save a color. */
+export interface MouthColors {
+  inside?: string
+  teeth?: string
+}
+interface Ctx extends Required<MouthColors> {
   x: number
   y: number
   brow: string
@@ -21,9 +26,9 @@ interface Ctx {
 }
 type Draw = (c: Ctx) => Dot[]
 
-const O = OUTLINE
-const W = '#ffffff'
-const MOUTH = '#7d1428'
+export const O = OUTLINE
+export const W = '#ffffff'
+export const MOUTH = '#7d1428'
 const TEAR = '#5c9ce8'
 
 const nose: Draw = ({ x, y, shadow }) => [[x + 3, y + 3, 1, 2, shadow]]
@@ -50,7 +55,7 @@ const MOODS: Record<Mood, Draw> = {
     [c.x + 3, c.y - 1, 2, 1, c.brow],
     [c.x + 5, c.y - 2, 2, 1, c.brow],
     [c.x + 1, c.y + 6, 5, 2, O],
-    [c.x + 2, c.y + 6, 3, 1, W],
+    [c.x + 2, c.y + 6, 3, 1, c.teeth],
     ...nose(c),
   ],
   // Eyes pressed shut as > and <, and an open mouth.
@@ -62,7 +67,7 @@ const MOODS: Record<Mood, Draw> = {
     [c.x - 2, c.y - 4, 3, 1, c.brow],
     [c.x + 4, c.y - 4, 3, 1, c.brow],
     [c.x + 1, c.y + 5, 4, 4, O],
-    [c.x + 2, c.y + 6, 2, 2, MOUTH],
+    [c.x + 2, c.y + 6, 2, 2, c.inside],
     ...nose(c),
   ],
   // Happy eyes that curve up and a wide grin.
@@ -74,7 +79,7 @@ const MOODS: Record<Mood, Draw> = {
     [c.x - 2, c.y - 3, 4, 1, c.brow],
     [c.x + 4, c.y - 3, 3, 1, c.brow],
     [c.x, c.y + 5, 6, 1, O],
-    [c.x + 1, c.y + 6, 4, 2, W],
+    [c.x + 1, c.y + 6, 4, 2, c.teeth],
     [c.x + 2, c.y + 8, 2, 1, O],
     ...nose(c),
   ],
@@ -101,8 +106,8 @@ const MOODS: Record<Mood, Draw> = {
     [c.x - 2, c.y - 4, 4, 1, c.brow],
     [c.x + 4, c.y - 4, 4, 1, c.brow],
     [c.x, c.y + 6, 6, 4, O],
-    [c.x + 1, c.y + 6, 4, 1, W],
-    [c.x + 1, c.y + 7, 4, 2, MOUTH],
+    [c.x + 1, c.y + 6, 4, 1, c.teeth],
+    [c.x + 1, c.y + 7, 4, 2, c.inside],
     ...nose(c),
   ],
   // Wide eyes and a small open mouth.
@@ -112,7 +117,7 @@ const MOODS: Record<Mood, Draw> = {
     [c.x - 2, c.y - 4, 4, 1, c.brow],
     [c.x + 4, c.y - 4, 4, 1, c.brow],
     [c.x + 2, c.y + 6, 3, 3, O],
-    [c.x + 3, c.y + 7, 1, 1, MOUTH],
+    [c.x + 3, c.y + 7, 1, 1, c.inside],
     ...nose(c),
   ],
   // A kind face: raised brows and a soft smile.
@@ -146,7 +151,8 @@ export function mood(
   x = 25,
   y = 12,
   { brow = OUTLINE, lip }: FaceOptions = {},
+  { inside = MOUTH, teeth = W }: MouthColors = {},
 ): Dot[] {
   const shadow = MATERIALS[skin][0]
-  return MOODS[name]({ x, y, brow, lip: lip ?? shadow, shadow })
+  return MOODS[name]({ x, y, brow, lip: lip ?? shadow, shadow, inside, teeth })
 }
