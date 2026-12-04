@@ -32,6 +32,9 @@ original is on the `legacy` branch. The plan is in `docs/plans/`.
     dialogue, choices, title, form, score card, top bar, the Motion and
     Sound buttons, and `app.ts`, which connects them.
   - `src/style.css`, `src/screens.css` and `src/juice.css` hold the look.
+  - `src/layout.css` holds the rules that depend on the window size.
+    `src/ui/fit.ts` is the fit part. It shrinks the text until the page
+    has no scroll.
   - `src/test/` holds test helpers.
 - `e2e/` holds the Playwright tests.
 - `public/` holds the link picture and the icon.
@@ -59,6 +62,8 @@ Run `grep -rn "what:" scripts` before you do a task by hand.
 - Every file has at most 400 lines and 80 characters per line.
 - The story has no browser code. `src/story/`, `src/art/` and `src/fx/`
   never use `document`, `window`, `localStorage` or a timer.
+- Every screen fits the window with no scroll. `e2e/fit.spec.ts` proves
+  it. Sizes inside `.text` use `em`, so that they shrink with the text.
 - Player text goes on the page with `textContent`, never as HTML.
 - The approved characters do not change. The 31 approved poses have
   fingerprints in `src/art/sprites/approved.test.ts`. A changed pose

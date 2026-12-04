@@ -1,9 +1,9 @@
 /* The title, the character form and the score card. */
 .screen h2 {
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.3em;
 }
 .screen p {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.5em;
 }
 .credit,
 .help {
@@ -16,13 +16,18 @@
 }
 .play,
 .how {
-  margin: 0 0.5rem 0.75rem 0;
+  margin: 0 0.35em 0.5em 0;
 }
 
 /* The form */
 .profile-form {
   display: grid;
-  gap: 0.9rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4em 0.75em;
+}
+.profile-form > #field-look,
+.profile-form > button {
+  grid-column: 1 / -1;
 }
 .field {
   min-width: 0;
@@ -33,14 +38,14 @@
 .field label:not(.option),
 .field legend {
   display: block;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.15em;
   padding: 0;
   color: var(--gold);
 }
 .field input:not([type='radio']) {
   width: 100%;
-  min-height: 44px;
-  padding: 0.4rem 0.6rem;
+  min-height: var(--hit);
+  padding: 0.1em 0.4em;
   border: 3px solid var(--edge);
   border-radius: 0;
   background: var(--ink);
@@ -54,20 +59,19 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-width: 44px;
-  min-height: 44px;
-  margin: 0 0.75rem 0.25rem 0;
-  padding: 0.25rem 0.5rem;
-  border: 3px solid transparent;
+  gap: 0.3em;
+  min-height: var(--hit);
+  margin: 0;
+  padding: 0 0.25em;
+  border: 2px solid transparent;
   cursor: pointer;
   touch-action: manipulation;
 }
 .option input {
   flex: none;
   appearance: none;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1em;
+  height: 1em;
   margin: 0;
   border: 3px solid var(--edge);
   border-radius: 50%;
@@ -90,7 +94,7 @@
   outline-offset: 2px;
 }
 .error {
-  margin: 0.25rem 0 0;
+  margin: 0.15em 0 0;
   color: var(--pink);
 }
 .field input[aria-invalid='true'] {
@@ -100,8 +104,8 @@
 /* The looks: a grid of pictures at 2 times their size. */
 #field-look {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3em;
 }
 #field-look legend {
   grid-column: 1 / -1;
@@ -112,8 +116,10 @@
   display: grid;
   justify-items: center;
   align-content: start;
-  margin: 0;
+  min-height: 0;
+  padding: 0.1em;
   background: var(--ink);
+  line-height: 1;
   text-align: center;
 }
 /* The radio stays on the page, over the whole picture. It is invisible. */
@@ -127,19 +133,14 @@
   cursor: pointer;
 }
 #field-look canvas {
-  height: 152px;
+  height: 4em;
   width: auto;
   image-rendering: pixelated;
 }
 #field-look .option span {
-  font-size: 1.25rem;
+  font-size: max(0.8rem, 0.75em);
   color: var(--muted);
   overflow-wrap: anywhere;
-}
-@media (max-width: 559px) {
-  #field-look canvas {
-    height: 114px;
-  }
 }
 
 /* The score card is a paper receipt. */
@@ -157,12 +158,12 @@
   text-align: center;
 }
 .applicant {
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.3em;
   border-bottom: 3px dashed var(--ink);
 }
 .rows,
 .achievements {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.5em;
   padding: 0;
   list-style: none;
 }
@@ -182,24 +183,22 @@
 .rows .label::after {
   content: '';
   flex: 1;
-  min-width: 1rem;
-  margin: 0 0.4rem;
+  min-width: 0.7em;
+  margin: 0 0.25em;
   border-bottom: 3px dotted currentColor;
-}
-.rows .points {
 }
 .rows .missed {
   color: #6b6478;
 }
 .total {
-  margin: 0.5rem 0 1rem;
-  padding-top: 0.5rem;
+  margin: 0.3em 0 0.7em;
+  padding-top: 0.3em;
   border-top: 4px double var(--ink);
   font-size: 1.5em;
   line-height: 1.2;
 }
 .achievements li {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.15em;
 }
 .achievements li::before {
   content: '* ';
