@@ -24,6 +24,7 @@
 }
 html {
   background: var(--bg);
+  scrollbar-gutter: stable;
 }
 body {
   margin: 0;
@@ -70,6 +71,7 @@ h3 {
 h1 {
   font-size: 1.2em;
   color: var(--gold);
+  overflow-wrap: normal; /* a break only between the two words */
 }
 h2 {
   font-size: 1.2em;
@@ -103,7 +105,8 @@ button:active {
   outline: 3px solid var(--gold-light);
   outline-offset: 2px;
 }
-#motion[aria-pressed='false'] {
+#motion[aria-pressed='false'],
+#sound[aria-pressed='false'] {
   color: var(--muted);
   text-decoration: line-through;
 }
@@ -155,24 +158,6 @@ main,
   margin-right: 0.25rem;
   color: var(--muted);
 }
-/* A heart of 7 by 6 pixels, each pixel 3 CSS pixels. */
-.heart {
-  width: 21px;
-  height: 18px;
-  background: var(--red);
-  clip-path: polygon(
-    14.29% 0, 42.86% 0, 42.86% 16.67%, 57.14% 16.67%, 57.14% 0,
-    85.71% 0, 85.71% 16.67%, 100% 16.67%, 100% 50%, 85.71% 50%,
-    85.71% 66.67%, 71.43% 66.67%, 71.43% 83.33%, 57.14% 83.33%,
-    57.14% 100%, 42.86% 100%, 42.86% 83.33%, 28.57% 83.33%,
-    28.57% 66.67%, 14.29% 66.67%, 14.29% 50%, 0 50%, 0 16.67%,
-    14.29% 16.67%
-  );
-}
-.heart.off {
-  background: var(--line);
-}
-
 .stage {
   justify-self: center;
   width: min(100%, 960px, calc(45vh * 16 / 9));
@@ -273,6 +258,7 @@ main,
   }
   .top {
     grid-area: top;
+    gap: 0.4rem;
   }
   .stage {
     grid-area: stage;
@@ -298,7 +284,7 @@ main,
   .dialogue-name {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: calc(44px + 0.75rem); /* a gap below "Next" */
     padding-right: 6rem;
   }
   .dialogue-next {

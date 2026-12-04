@@ -1,15 +1,17 @@
+import { FULL_HEALTH } from '../story/engine.ts'
 import { ROOMS } from '../story/rooms/index.ts'
 import type { Cue, GameState } from '../story/types.ts'
 import { el } from './el.ts'
+import type { Motion } from './motion.ts'
 
 export interface Hud {
   set(state: GameState): void
   apply(cue: Cue, state: GameState): void
 }
 
-const HEARTS = 3
+const COUNT_MS = 500
 
-export function createHud(root: HTMLElement): Hud {
+export function createHud(root: HTMLElement, motion: Motion): Hud {
   const title = el('h2', root)
   const money = el('span', root, 'money')
   const hearts = el('div', root, 'hearts')
@@ -18,7 +20,9 @@ export function createHud(root: HTMLElement): Hud {
   const row = (cls: string, who: string) => {
     const box = el('span', hearts, `side ${cls}`)
     el('span', box, 'who').textContent = who
-    return Array.from({ length: HEARTS }, () => el('span', box, 'heart'))
+    return Array.from({ length: FULL_HEALTH }, () =>
+      el('span', box, 'heart'),
+    )
   }
   const youHearts = row('you', 'You')
   const leadHearts = row('techlead', 'TechLead')
@@ -29,24 +33,77 @@ export function createHud(root: HTMLElement): Hud {
   status.setAttribute('role', 'status')
 
   // What the bar shows now. A cue changes one part at a time.
-  const shown = { room: '', money: 0, player: HEARTS, techLead: HEARTS }
+  const shown = {
+    room: '',
+    money: 0,
+    player: FULL_HEALTH,
+    techLead: FULL_HEALTH,
+  }
   const healthText = () =>
-    `Your health: ${shown.player} of ${HEARTS}. ` +
-    `TechLead: ${shown.techLead} of ${HEARTS}.`
+    `Your health: ${shown.player} of ${FULL_HEALTH}. ` +
+    `TechLead: ${shown.techLead} of ${FULL_HEALTH}.`
 
-  function draw(announce: boolean, fight: boolean) {
-    const before = { money: money.textContent, health: health.textContent }
-    money.textContent = `$${shown.money}`
-    youHearts.forEach((h, i) => h.classList.toggle('off', i >= shown.player))
-    leadHearts.forEach((h, i) =>
-      h.classList.toggle('off', i >= shown.techLead),
-    )
+  // The counter ticks from the old value to the new one. `target` is the
+  // value that it heads for. Only the target is ever announced.
+  let target = ''
+  let frameId = 0
+  const stopCount = () => {
+    if (frameId) cancelAnimationFrame(frameId)
+    frameId = 0
+  }
+  function count(from: number, to: number) {
+    stopCount()
+    const begin = performance.now()
+    const frame = () => {
+      const t = Math.min(1, (performance.now() - begin) / COUNT_MS)
+      money.textContent = `$${Math.round(from + (to - from) * t)}`
+      frameId = t < 1 ? requestAnimationFrame(frame) : 0
+    }
+    frame()
+  }
+
+  // Motion off ends a running count with the final value.
+  motion.onChange((on) => {
+    if (on || !target) return
+    stopCount()
+    money.textContent = target
+  })
+
+  function setHearts(list: HTMLElement[], left: number, animate: boolean) {
+    list.forEach((heart, i) => {
+      const off = i >= left
+      // A heart that goes off breaks. The style sheet draws the crack.
+      if (off && animate && !heart.classList.contains('off')) {
+        heart.classList.add('break')
+        heart.addEventListener(
+          'animationend',
+          () => heart.classList.remove('break'),
+          { once: true },
+        )
+      }
+      if (!off) heart.classList.remove('break')
+      heart.classList.toggle('off', off)
+    })
+  }
+
+  function draw(announce: boolean, fight: boolean, tick = false) {
+    const before = { money: target, health: health.textContent }
+    const from = Number(money.textContent?.slice(1)) || 0
+    target = `$${shown.money}`
+    if (tick && motion.on && typeof requestAnimationFrame === 'function') {
+      count(from, shown.money)
+    } else {
+      stopCount()
+      money.textContent = target
+    }
+    setHearts(youHearts, shown.player, announce && motion.on)
+    setHearts(leadHearts, shown.techLead, announce && motion.on)
     hearts.hidden = health.hidden = !fight
     health.textContent = healthText()
     if (!announce) return
     const said: string[] = []
-    if (before.money && before.money !== money.textContent) {
-      said.push(`You have ${money.textContent}.`)
+    if (before.money && before.money !== target) {
+      said.push(`You have ${target}.`)
     }
     if (fight && before.health !== health.textContent) {
       said.push(health.textContent)
@@ -66,11 +123,14 @@ export function createHud(root: HTMLElement): Hud {
       draw(same, state.room === 'techlead')
     },
     apply(cue, state) {
-      if (cue === 'coins' || cue === 'cookie') shown.money = state.money
-      else if (cue === 'hit') shown.techLead = state.fight.techLead
+      let tick = false
+      if (cue === 'coins' || cue === 'cookie') {
+        shown.money = state.money
+        tick = true
+      } else if (cue === 'hit') shown.techLead = state.fight.techLead
       else if (cue === 'hurt') shown.player = state.fight.player
       else return
-      draw(true, state.room === 'techlead')
+      draw(true, state.room === 'techlead', tick)
     },
   }
 }

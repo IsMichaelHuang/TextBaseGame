@@ -10,7 +10,7 @@ export type PlayerId =
   | 'look-5'
   | 'look-6'
 
-interface LookExtras extends FaceOptions {
+export interface LookExtras extends FaceOptions {
   /** The color of the trousers. The default is the jacket color. */
   trousers?: MaterialId
   /** Hair that hangs behind the head. */
@@ -19,14 +19,20 @@ interface LookExtras extends FaceOptions {
   dots?: Dot[]
 }
 
-const PAPER_LINES: Dot[] = [
+/** The paper that every look holds. */
+export const PAPER: Shape = [
+  'polygon',
+  'paper',
+  [33, 34, 45, 35, 43, 50, 32, 48],
+]
+export const PAPER_LINES: Dot[] = [
   [36, 37, 6, 1, '#b8a488'],
   [36, 40, 6, 1, '#b8a488'],
   [35, 46, 3, 1, '#b8a488'],
 ]
 
 /** One player who holds a paper. All six share this body. */
-function look(
+export function look(
   skin: MaterialId,
   jacket: MaterialId,
   tie: MaterialId,
@@ -44,7 +50,7 @@ function look(
       // jacket, shirt and tie
       ...suit(jacket, tie),
       // the paper and the hand that holds it
-      ['polygon', 'paper', [33, 34, 45, 35, 43, 50, 32, 48]],
+      PAPER,
       ['ellipse', skin, [39, 44, 2.7, 2.5]],
       // near arm and hand
       ['limb', jacket, [14.5, 29, 3.4, 12.5, 42, 2.9]],
@@ -60,15 +66,18 @@ function look(
   }
 }
 
-export const PLAYERS: Record<PlayerId, SpriteDef> = {
-  'look-1': look('fair', 'navy', 'red', [
+export type LookArgs = Parameters<typeof look>
+
+/** What makes each look different. The poses use it too. */
+export const LOOKS: Record<PlayerId, LookArgs> = {
+  'look-1': ['fair', 'navy', 'red', [
     [
       'polygon',
       'brown',
       [16, 13, 15, 5, 19, 1, 28, 0, 34, 3, 35, 8, 31, 6, 24, 7, 20, 8, 19, 13],
     ],
-  ]),
-  'look-2': look(
+  ]],
+  'look-2': [
     'tan',
     'charcoal',
     'wine',
@@ -88,8 +97,8 @@ export const PLAYERS: Record<PlayerId, SpriteDef> = {
       ],
       lip: '#a83048',
     },
-  ),
-  'look-3': look(
+  ],
+  'look-3': [
     'deep',
     'green',
     'gold',
@@ -98,8 +107,8 @@ export const PLAYERS: Record<PlayerId, SpriteDef> = {
       ['polygon', 'black', [13, 2, 19, 4, 18.5, 13, 14, 12], { noLine: true }],
     ],
     { trousers: 'khaki', grin: true },
-  ),
-  'look-4': look(
+  ],
+  'look-4': [
     'fair',
     'teal',
     'gold',
@@ -126,14 +135,14 @@ export const PLAYERS: Record<PlayerId, SpriteDef> = {
       ],
       lip: '#b03a48',
     },
-  ),
-  'look-5': look('olive', 'purple', 'teal', [
+  ],
+  'look-5': ['olive', 'purple', 'teal', [
     ['ellipse', 'blond', [19, 5, 5, 5]],
     ['ellipse', 'blond', [31, 5, 4.5, 4.5]],
     ['ellipse', 'blond', [25, 3, 6, 4.5]],
     ['ellipse', 'blond', [17, 11, 3, 4]],
-  ]),
-  'look-6': look(
+  ]],
+  'look-6': [
     'tan',
     'wine',
     'navy',
@@ -150,5 +159,9 @@ export const PLAYERS: Record<PlayerId, SpriteDef> = {
       ],
     ],
     { trousers: 'charcoal', dots: [[26, 18, 4, 1, '#8f4f30']] },
-  ),
+  ],
 }
+
+export const PLAYERS = Object.fromEntries(
+  Object.entries(LOOKS).map(([id, args]) => [id, look(...args)]),
+) as Record<PlayerId, SpriteDef>

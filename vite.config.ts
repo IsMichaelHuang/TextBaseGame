@@ -5,12 +5,27 @@
  *   https://ismichaelhuang.github.io/TextBaseGame/.
  * - csp adds a Content-Security-Policy tag to the build. The dev server
  *   needs inline styles, so the tag is not there in development.
+ * - singleLineMeta joins meta content values that index.html wraps
+ *   across lines, so link previews never show stray whitespace.
+ * - modulePreload.polyfill is off. The polyfill calls fetch(), and the
+ *   game must contain no request code. Current browsers do not need it.
  * - test configures Vitest. The default environment is node. A UI test
  *   asks for jsdom with "// @vitest-environment jsdom" on line 1.
  *
  * @see https://vite.dev/config/
  */
 import { defineConfig } from 'vitest/config'
+import type { Plugin } from 'vite'
+
+const singleLineMeta: Plugin = {
+  name: 'single-line-meta',
+  transformIndexHtml: (html) =>
+    html.replace(
+      /(<meta\b[^>]*?\bcontent=")([^"]*)"/g,
+      (_m, head: string, value: string) =>
+        `${head}${value.replace(/\s+/g, ' ').trim()}"`,
+    ),
+}
 
 const csp = {
   name: 'csp',
@@ -29,7 +44,8 @@ const csp = {
 
 export default defineConfig({
   base: '/TextBaseGame/',
-  plugins: [csp],
+  plugins: [csp, singleLineMeta],
+  build: { modulePreload: { polyfill: false } },
   test: {
     environment: 'node',
     globals: true,

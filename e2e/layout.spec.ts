@@ -99,3 +99,21 @@ for (const reduced of [true, false]) {
     await expect(go).toBeVisible()
   })
 }
+
+test('the title breaks only between its two words at 640x360', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 360 })
+  await open(page)
+  const lines = await page.locator('h1').evaluate((h) => {
+    const text = h.firstChild as Text
+    const word = document.createRange()
+    word.setStart(text, text.data.indexOf(' ') + 1)
+    word.setEnd(text, text.data.length)
+    const first = document.createRange()
+    first.setStart(text, 0)
+    first.setEnd(text, text.data.indexOf(' '))
+    return [first, word].map((r) => r.getClientRects().length)
+  })
+  expect(lines).toEqual([1, 1])
+})
