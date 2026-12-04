@@ -1,4 +1,9 @@
-import { createEngine, newGame, type Rooms } from './engine.ts'
+import {
+  createEngine,
+  FULL_HEALTH,
+  newGame,
+  type Rooms,
+} from './engine.ts'
 import { crossroads } from './rooms/crossroads.ts'
 import type { Profile, Room, RoomId } from './types.ts'
 
@@ -134,5 +139,15 @@ describe('engine', () => {
     expect(step.state.room).toBe('result')
     expect(step.state.next).toBeNull()
     expect(step.lines[0]?.text).toBe('in result')
+  })
+})
+
+describe('FULL_HEALTH', () => {
+  it('is 3, and a new game starts both sides with it', () => {
+    expect(FULL_HEALTH).toBe(3)
+    expect(newGame(profile).fight).toEqual({
+      player: FULL_HEALTH,
+      techLead: FULL_HEALTH,
+    })
   })
 })
