@@ -1,4 +1,4 @@
-import type { Bitmap } from '../art/render.ts'
+import { SPRITE_HEIGHT, type Bitmap } from '../art/render.ts'
 import { getSprite, type SpriteId } from '../art/sprites/index.ts'
 import { toCanvas } from './bitmap.ts'
 
@@ -35,7 +35,8 @@ export function portraitBitmap(id: SpriteId): Bitmap {
     for (let x = 0; x < PORTRAIT_SIZE; x++) {
       const sx = x0 + x
       const sy = y0 + y
-      const inside = sx >= 0 && sx < sprite.width && sy >= 0 && sy < 76
+      const inside =
+        sx >= 0 && sx < sprite.width && sy >= 0 && sy < SPRITE_HEIGHT
       pixels.push(inside ? sprite.pixels[sy * sprite.width + sx] : null)
     }
   }

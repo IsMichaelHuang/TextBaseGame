@@ -34,9 +34,16 @@
     57.14% 83.33%, 57.14% 100%, 50% 100%, 50% 16.67%, 57.14% 16.67%
   );
 }
-.heart.off::before,
-.heart.off::after {
-  background: var(--line);
+/* An empty heart is only an outline of 3 pixels, in the edge color: 4.3
+   to 1 on the panel. A hole in the one path makes it. */
+.heart.off:not(.break)::before {
+  background: var(--edge);
+  clip-path: path(evenodd,
+    'M3 0H9V3H12V0H18V3H21V9H18V12H15V15H12V18H9V15H6V12H3V9H0V3H3Z \
+     M3 3H9V6H12V3H18V9H15V12H12V15H9V12H6V9H3Z');
+}
+.heart.off:not(.break)::after {
+  display: none;
 }
 /* The halves move apart, fade, and close again in gray. */
 .heart.break::before {

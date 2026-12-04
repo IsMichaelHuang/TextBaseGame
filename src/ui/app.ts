@@ -33,7 +33,16 @@ export function startApp(root: HTMLElement): void {
     audio: () => new AudioContext(),
   })
   // The first touch or key press may start the sound. Capture runs first.
-  for (const type of ['pointerdown', 'keydown']) {
+  // A touch pointerdown is no user activation, so Safari on iPhone needs
+  // the later events. `unlock` is safe to call often.
+  const gestures = [
+    'pointerdown',
+    'pointerup',
+    'touchend',
+    'click',
+    'keydown',
+  ]
+  for (const type of gestures) {
     document.addEventListener(type, () => sound.unlock(), true)
   }
   // The body tells the style sheet to hold still.
@@ -44,6 +53,7 @@ export function startApp(root: HTMLElement): void {
   if (toggles) createMuteButton(toggles, sound)
   const button = document.querySelector<HTMLButtonElement>('#motion')
   if (button) {
+    button.hidden = false // the page hides it until the script runs
     const show = () => button.setAttribute('aria-pressed', String(motion.on))
     button.addEventListener('click', () => motion.toggle())
     motion.onChange(show)
@@ -71,6 +81,7 @@ export function startApp(root: HTMLElement): void {
   // the bar, the dialogue and the choices.
   const mode = (game: boolean) => {
     hudRoot.hidden = dialogueRoot.hidden = choicesRoot.hidden = !game
+    if (!game) dialogue.clear()
     screen.hidden = game
   }
 

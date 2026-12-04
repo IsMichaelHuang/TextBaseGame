@@ -19,6 +19,7 @@ const say = (text: string, speaker: Speaker = 'taxcula'): Line => ({
 })
 let root: HTMLElement
 const q = (sel: string) => root.querySelector(sel) as HTMLElement
+const live = () => document.querySelector('#dialogue-line') as HTMLElement
 const typed = () => q('.dialogue-text').textContent
 const visible = () => q('.dialogue-text span:not(.untyped)').textContent
 const next = () => q('button') as HTMLButtonElement
@@ -38,6 +39,7 @@ afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   root.remove()
+  document.querySelector('#dialogue-line')?.remove() // it is a sibling
 })
 
 describe('dialogue', () => {
@@ -55,9 +57,8 @@ describe('dialogue', () => {
     const d = createDialogue(root, names)
     void d.play([say('Hi')], opts())
     expect(q('.dialogue-text').getAttribute('aria-hidden')).toBe('true')
-    const live = q('#dialogue-line')
-    expect(live.getAttribute('role')).toBe('status')
-    expect(live.classList.contains('visually-hidden')).toBe(true)
+    expect(live().getAttribute('role')).toBe('status')
+    expect(live().classList.contains('visually-hidden')).toBe(true)
     expect(next().textContent).toBe('Next')
     expect(document.activeElement).toBe(next())
   })
@@ -65,15 +66,48 @@ describe('dialogue', () => {
   it('puts the full line in the live region at once', () => {
     const d = createDialogue(root, names)
     void d.play([say('Pay up')], opts())
-    expect(q('#dialogue-line').textContent).toBe('Taxcula: Pay up')
+    expect(live().textContent).toBe('Taxcula: Pay up')
     expect(q('.dialogue-name').textContent).toBe('Taxcula')
+  })
+
+  it('keeps the live region outside of the box, always shown', () => {
+    root.hidden = true
+    const d = createDialogue(root, names)
+    expect(root.contains(live())).toBe(false)
+    expect(live().closest('[hidden]')).toBeNull()
+    expect(live().textContent).toBe('')
+    void d.play([say('Pay up')], opts())
+    expect(live().closest('[hidden]')).toBeNull()
+    d.clear()
+    expect(live().textContent).toBe('')
+  })
+
+  it('adds a no-break space when a line repeats', async () => {
+    const d = createDialogue(root, names)
+    void d.play([say('Try again.'), say('Try again.')], opts())
+    const first = live().textContent
+    await vi.advanceTimersByTimeAsync(1300)
+    next().click()
+    await flush()
+    expect(first).toBe('Taxcula: Try again.')
+    expect(live().textContent).toBe('Taxcula: Try again.\u00a0')
+    expect(q('.dialogue-text').textContent).toBe('Try again.')
+  })
+
+  it('adds the space when a new step repeats the last line', async () => {
+    const d = createDialogue(root, names)
+    void d.play([say('Again')], opts({ instant: true }))
+    next().click()
+    await flush()
+    void d.play([say('Again')], opts({ instant: true }))
+    expect(live().textContent).toBe('Taxcula: Again\u00a0')
   })
 
   it('shows no name for the narrator', async () => {
     const d = createDialogue(root, names)
     void d.play([say('It rains.', 'narrator')], opts())
     expect(q('.dialogue-name').textContent).toBe('')
-    expect(q('#dialogue-line').textContent).toBe('It rains.')
+    expect(live().textContent).toBe('It rains.')
   })
 
   it('first press completes the line, second moves on', async () => {

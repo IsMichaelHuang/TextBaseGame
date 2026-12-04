@@ -1,3 +1,4 @@
+import { FULL_HEALTH } from '../story/engine.ts'
 import { ROOMS } from '../story/rooms/index.ts'
 import type { Cue, GameState } from '../story/types.ts'
 import { el } from './el.ts'
@@ -8,7 +9,6 @@ export interface Hud {
   apply(cue: Cue, state: GameState): void
 }
 
-const HEARTS = 3
 const COUNT_MS = 500
 
 export function createHud(root: HTMLElement, motion: Motion): Hud {
@@ -20,7 +20,9 @@ export function createHud(root: HTMLElement, motion: Motion): Hud {
   const row = (cls: string, who: string) => {
     const box = el('span', hearts, `side ${cls}`)
     el('span', box, 'who').textContent = who
-    return Array.from({ length: HEARTS }, () => el('span', box, 'heart'))
+    return Array.from({ length: FULL_HEALTH }, () =>
+      el('span', box, 'heart'),
+    )
   }
   const youHearts = row('you', 'You')
   const leadHearts = row('techlead', 'TechLead')
@@ -31,10 +33,15 @@ export function createHud(root: HTMLElement, motion: Motion): Hud {
   status.setAttribute('role', 'status')
 
   // What the bar shows now. A cue changes one part at a time.
-  const shown = { room: '', money: 0, player: HEARTS, techLead: HEARTS }
+  const shown = {
+    room: '',
+    money: 0,
+    player: FULL_HEALTH,
+    techLead: FULL_HEALTH,
+  }
   const healthText = () =>
-    `Your health: ${shown.player} of ${HEARTS}. ` +
-    `TechLead: ${shown.techLead} of ${HEARTS}.`
+    `Your health: ${shown.player} of ${FULL_HEALTH}. ` +
+    `TechLead: ${shown.techLead} of ${FULL_HEALTH}.`
 
   // The counter ticks from the old value to the new one. `target` is the
   // value that it heads for. Only the target is ever announced.
