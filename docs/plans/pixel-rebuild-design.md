@@ -27,8 +27,9 @@ in [pixel-rebuild.md](pixel-rebuild.md).
 ## Gate: character approval
 
 A change to an approved character needs a new approval from Michael. The
-approval covers the standing poses. Michael sees the hit and reaction
-poses before they go into the game.
+approval covers the standing poses. Michael also approved all 31 hit and
+reaction poses on 2026-12-03, from the pose sheet. A change to a pose
+needs a new approval too.
 
 | Character | Where | Status |
 |---|---|---|
@@ -211,8 +212,10 @@ title screen.
   and the Girl Scouts are about three quarters as tall.
 - Sprites: 6 player looks, Count Taxcula, TechLead, the officer, Demi
   Lovato, the scout leader, a second scout, Sarah, and the manager.
-- Each person has two idle frames, and a hit or reaction pose where the
-  story needs one. A portrait shows in the dialogue box.
+- Each person has one standing sprite. While a person stands, the upper
+  body moves by one pixel to show a breath. A person with a pose holds
+  still. Poses exist where the story needs one. A portrait shows in the
+  dialogue box.
 - Scenes: title, crossroads, tax alley, trash alley, police street,
   downtown, cookie table, restaurant, hired, rejected, and jail.
 - A sprite is a short list of shapes with a material, such as "arm, navy
@@ -284,7 +287,7 @@ src/
   ui/        dialogue box, choices, character form, score card
   main.ts    connects the parts
 e2e/         browser tests
-scripts/     check-limits.sh
+scripts/     check-limits.sh, preview.ts, dist.test.ts
 ```
 
 A room is data: its art, its lines, and the choices that the current

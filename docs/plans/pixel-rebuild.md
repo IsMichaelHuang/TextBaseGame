@@ -14,7 +14,7 @@ a canvas and shows text and choices as HTML.
 
 **Tech stack:** TypeScript 6, Vite 8, Vitest 5, Playwright with axe,
 ESLint 10, Node 24. The one runtime dependency is
-`@fontsource-variable/pixelify-sans` 5.3.0 (the pixel font).
+`@fontsource/jersey-15` 5.3.0 (the pixel font).
 
 **Spec:** [pixel-rebuild-design.md](pixel-rebuild-design.md). Read it
 with this plan.
@@ -76,7 +76,8 @@ src/ui/scorecard.ts       receipt (task 12)
 src/ui/hud.ts             room title, money, hearts (task 13)
 src/ui/app.ts             connects story and screen (task 13)
 src/fx/*.ts               shake, particles, wipe, rules (task 17)
-src/audio/sound.ts        Web Audio effects and mute (task 18)
+src/audio/*.ts            Web Audio effects (task 18)
+src/ui/mute.ts            the Sound button (task 18)
 sheet.html                shows all sprites, development only (task 9)
 ```
 
@@ -185,3 +186,48 @@ Rejected findings:
   browser already adapts.
 - "I lied" for a player with $0. That player never hears the lie, so the
   line has no joke.
+
+## The four questions
+
+Two Sonnet reviewers read the finished code on 2026-12-03, one for
+correctness and one for security, access and speed. They found no
+critical problem. One fix round closed their findings.
+
+### What regressions does this introduce?
+
+None found in the game. A reviewer compared each room with the C++ code:
+the points, the quiz, the fight, the cookies, the endings and the jokes.
+The differences are those that the design lists. A test plays every route
+for 24 players.
+
+One risk is outside of the code. The README links to `legacy`, so that
+branch goes to GitHub before `main`.
+
+### What security flaws does this introduce?
+
+None found. Player text goes on the page as text only, and a run with
+script tags and control characters changed nothing. The page has a
+Content-Security-Policy and sends no request to another site.
+`npm audit` reports no known problem. All actions are pinned.
+
+Action taken: the job that builds the game no longer holds the right to
+publish it.
+
+### How could we do this more efficiently?
+
+No change that a player notices. The page sends about 57 kB. On a
+processor that is four times slower, each scene is ready in 32 ms or
+less. With no effect on the screen, the stage draws twice per second. In a
+hidden tab, it does not draw.
+
+### What additional test cases do we need before shipping to prod?
+
+We added these tests:
+
+- A fingerprint for each of the 31 approved poses
+- The sound after a first tap
+- A repeated line for screen readers
+- The page without JavaScript
+
+Not covered by a test: real Safari, a real iPhone, Firefox, and a real
+screen reader. Michael tries the game once on a phone before the launch.
