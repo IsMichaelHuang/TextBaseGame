@@ -151,5 +151,12 @@ These points come from their reviews and were not in the approved text.
   to shrink in the fullest rooms. The stage takes 37%. The three lines
   that the dialogue box keeps free are not kept when choices show.
 - The left column has a height limit in its own rule: the stage is at
-  most the window height minus 13rem. That room holds the header, the
-  gaps and the fullest bar (title on two lines, money, 6 hearts).
+  most the window height minus 13rem (11.5rem in a low window). That room
+  holds the header, the gaps and the fullest bar.
+- A sweep over 900 window sizes showed gaps between the 12 sizes. The
+  "small window" limits are now 699 pixels wide and 560 pixels high. Two
+  columns need 700 pixels, or a low window. The form has no stage in any
+  one-column window.
+- In a wide window the left column is at the top, and the game text
+  starts at the top of the header, so that the dialogue box stays put
+  from line to line.

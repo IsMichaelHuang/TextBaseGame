@@ -2,7 +2,8 @@
 // Usage: node scripts/preview.ts [url]   (needs a running server)
 // Default url: http://localhost:5199/TextBaseGame/
 // It plays to Count Taxcula and takes the picture when his first line
-// is complete, with his portrait. It prints "ok" or what went wrong.
+// is complete. The picture is the whole window at 1200 by 675.
+// It prints "ok" or what went wrong.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium, type Page } from '@playwright/test'
 
@@ -39,7 +40,7 @@ async function main() {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage({
-      viewport: { width: 1200, height: 900 },
+      viewport: { width: 1200, height: 675 },
       reducedMotion: 'no-preference',
     })
     await page.goto(url)
@@ -80,14 +81,7 @@ async function main() {
       } else await page.waitForTimeout(50)
     }
     if (!(await done())) throw new Error('no first line')
-    const top = await page.locator('.hud').boundingBox()
-    const box = await page.locator('.dialogue').boundingBox()
-    if (!top || !box) throw new Error('page parts are missing')
-    const heading = await page.locator('header.top').boundingBox()
-    const y = heading?.y ?? top.y
-    save('docs/preview/game.png', await page.screenshot({
-      clip: { x: 0, y, width: 1200, height: box.y + box.height - y + 8 },
-    }))
+    save('docs/preview/game.png', await page.screenshot())
 
     // The icon: the head of Count Taxcula, from the sprite sheet.
     const sheet = new URL('sheet.html', url).href

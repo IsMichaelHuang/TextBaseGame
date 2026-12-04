@@ -72,8 +72,7 @@ h3 {
 h1 {
   font-size: 1.2em;
   color: var(--gold);
-  overflow-wrap: normal; /* a break only between the two words */
-  white-space: nowrap;
+  white-space: nowrap; /* the title stays on one line */
 }
 h2 {
   font-size: 1.2em;

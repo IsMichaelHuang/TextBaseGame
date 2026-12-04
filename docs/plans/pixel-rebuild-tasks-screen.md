@@ -327,18 +327,20 @@ export function createHud(root: HTMLElement): Hud
   `set` runs. The live region says "You have $40" after a money change.
 - A "Motion" button sits in the top bar, with `aria-pressed`. Motion off
   also means that text appears at once.
-- The font is Jersey 15, at 1.25 rem or larger. The canvas is at
-  most 960 pixels wide and 45 percent of the window height, and it uses
-  `image-rendering: pixelated`.
-- Buttons and radio buttons are at least 44 by 44 pixels, with
-  `touch-action: manipulation`. Text has a contrast of 4.5 to 1 or more,
-  and borders and focus rings 3 to 1 or more.
+- The font is Jersey 15. The canvas uses `image-rendering: pixelated`.
+  Its size and the text size now follow the window. See
+  `docs/plans/fit-the-window.md`.
+- Buttons and radio buttons are at least 24 pixels high (44 where the
+  window has room), with `touch-action: manipulation`. Text has a
+  contrast of 4.5 to 1 or more, and borders and focus rings 3 to 1 or
+  more.
 - The production build adds a Content-Security-Policy tag (a rule for
   what the page can load) with `default-src 'self'`.
 - The browser helpers turn reduced motion on. Only tests about motion
   leave it off.
-- The page works at 320 pixels wide and with a low window. The page
-  scrolls, not a box inside it.
+- The page works at 320 pixels wide and with a low window. It has no
+  scroll, and no box inside it scrolls. See
+  `docs/plans/fit-the-window.md`.
 
 **Tests**
 
@@ -360,8 +362,9 @@ export function createHud(root: HTMLElement): Hud
 - `access.spec.ts` also makes sure that the focus is never on the page
   body after a step.
 - `layout.spec.ts`: at 320 by 640, 375 by 667, 667 by 375 and 320 by 256
-  there is no sideways scroll, and cookie 11 can be clicked. At 667 by
-  375, the first choice of each room is visible with no scroll.
+  there is no sideways scroll, and cookie 11 can be clicked. At 320 by
+  256 the page may scroll. `fit.spec.ts` proves no scroll at the larger
+  sizes (see `docs/plans/fit-the-window.md`).
 - A double click on "Continue" never skips a room, with motion on and
   with motion off.
 
