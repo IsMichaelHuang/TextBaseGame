@@ -30,14 +30,14 @@ export default defineConfig([
     },
   },
   {
-    // The story and the pure art code never touch the browser.
-    files: ['src/story/**/*.ts', 'src/art/**/*.ts'],
+    // The story, the pure art code and the effects never touch the browser.
+    files: ['src/story/**/*.ts', 'src/art/**/*.ts', 'src/fx/**/*.ts'],
     rules: {
       'no-restricted-globals': [
         'error',
         ...browserOnly.map((name) => ({
           name,
-          message: 'Story and art code has no browser code.',
+          message: 'Story, art and fx code has no browser code.',
         })),
       ],
     },

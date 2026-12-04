@@ -104,7 +104,7 @@ export function canFlash(now: number, last: number): boolean
 ```
 
 **Decisions:** `advance` uses at most 50 ms per call, so a hidden tab
-cannot cause a jump. Wipe cells are 20 by 20 pixels. `canFlash` needs 400
+cannot cause a jump. Wipe cells are 20 by 20 pixels. `canFlash` needs 500
 ms between two flashes, which stays below three flashes in one second.
 
 **Tests:** the shake is 0 after 320 ms. `advance` with 10,000 ms equals
@@ -170,8 +170,9 @@ tests prove the logic, and the main agent listens to the real sound.
 **Produces**
 
 - `Stage.cue(cue: Cue, state: GameState): void`
-- `Stage.show(view: View): Promise<void>`. If the scene changes, it runs
-  the wipe, and it swaps the scene while the wipe covers everything.
+- `Stage.show(view: View): void`. If the scene changes, it starts the
+  wipe, and it swaps the scene while the wipe covers everything. The
+  dialogue does not wait for it, so that the focus is never lost.
 - `portrait(id: SpriteId): HTMLCanvasElement`, the head of a sprite.
 
 **Decisions**

@@ -15,6 +15,9 @@ export interface Engine {
   pick(state: GameState, choiceId: string): Step
 }
 
+/** The hearts of the player and of TechLead at the start of a fight. */
+export const FULL_HEALTH = 3
+
 export function newGame(profile: Profile): GameState {
   return {
     profile,
@@ -25,7 +28,7 @@ export function newGame(profile: Profile): GameState {
     cookiesWon: false,
     jailed: false,
     hired: false,
-    fight: { player: 3, techLead: 3 },
+    fight: { player: FULL_HEALTH, techLead: FULL_HEALTH },
     quiz: { question: 0, correct: 0, strikes: 0 },
     cart: { boxes: 0, favorites: 0 },
   }
