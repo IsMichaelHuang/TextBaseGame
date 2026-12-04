@@ -3,6 +3,8 @@ import { DEMI } from './demi.ts'
 import { MANAGER } from './manager.ts'
 import { OFFICER } from './officer.ts'
 import { PLAYERS, type PlayerId } from './players.ts'
+import { CAST_POSES } from './poses-cast.ts'
+import { playerPoses } from './poses-players.ts'
 import { SCOUTS, type ScoutId } from './scouts.ts'
 import { TAXCULA } from './taxcula.ts'
 import { TECHLEAD } from './techlead.ts'
@@ -27,8 +29,13 @@ export const SPRITES: Record<SpriteId, SpriteDef> = {
   manager: MANAGER,
 }
 
-/** Other poses by person and pose name. No pose exists yet. */
-const POSES: Partial<Record<SpriteId, Record<string, SpriteDef>>> = {}
+/** Other poses by person and pose name. */
+export const POSES: Partial<Record<SpriteId, Record<string, SpriteDef>>> = {
+  ...Object.fromEntries(
+    (Object.keys(PLAYERS) as PlayerId[]).map((id) => [id, playerPoses(id)]),
+  ),
+  ...CAST_POSES,
+}
 
 const rendered = new Map<SpriteDef, Bitmap>()
 

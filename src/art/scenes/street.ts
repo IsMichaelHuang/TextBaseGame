@@ -3,13 +3,13 @@ import { snap, type Painter } from './sky.ts'
 
 /** The outline color of the characters. */
 export const OUTLINE = '#1b1126'
-const BOTTOM = 134
+export const BOTTOM = 134
 const SHOP_TOP = 102
-const LIGHT = '#fff0b0'
-const WINDOW_LIT = '#ffd06c'
-const LANTERN = '#f0b42c'
-const SIDEWALK_LINE = '#7c5c80'
-const WALL_DARK = '#5e2c4c'
+export const LIGHT = '#fff0b0'
+export const WINDOW_LIT = '#ffd06c'
+export const LANTERN = '#f0b42c'
+export const SIDEWALK_LINE = '#7c5c80'
+export const WALL_DARK = '#5e2c4c'
 
 interface Wall {
   wall: string
@@ -89,10 +89,17 @@ export function neon(p: Painter, x: number, y: number, word: string) {
   text(p, word, x + 7, y + 4, 2, '#ff7c9c', '#9c2454')
 }
 
-/** A palm tree. The lean is 1 or -1. */
-export function palm(p: Painter, x: number, top: number, lean: number) {
+/** A palm tree. The lean is 1 or -1. The trunk ends at the bottom row. */
+export function palm(
+  p: Painter,
+  x: number,
+  top: number,
+  lean: number,
+  bottom = BOTTOM + 3,
+  size = 1,
+) {
   const R = snap(p)
-  for (let y = top; y < BOTTOM + 3; y++) {
+  for (let y = top; y < bottom; y++) {
     const q = x + Math.sin((y - top) / 26) * 4 * lean
     const ring = y % 5 === 0
     R(q - 1, y, 5, 1, OUTLINE)
@@ -102,11 +109,11 @@ export function palm(p: Painter, x: number, top: number, lean: number) {
   for (let pass = 0; pass < 2; pass++)
     for (let f = 0; f < 9; f++) {
       const angle = -3.5 + f * 0.48
-      for (let k = 0; k < 26; k += 0.5) {
-        const q = k / 26
+      for (let k = 0; k < 26 * size; k += 0.5) {
+        const q = k / (26 * size)
         const X = x + 1 + Math.cos(angle) * k
-        const Y = top + Math.sin(angle) * k * 0.65 + q * q * 18
-        const len = (Math.sin(q * 3) * 6 + 1) | 0
+        const Y = top + Math.sin(angle) * k * 0.65 + q * q * 18 * size
+        const len = (Math.sin(q * 3) * 6 * size + 1) | 0
         if (!pass) R(X - 1, Y - 1, 3, len + 2, OUTLINE)
         else {
           R(X, Y, 1, len, (k | 0) % 3 ? '#1d6a4c' : '#144438')

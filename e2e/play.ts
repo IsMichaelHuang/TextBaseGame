@@ -27,13 +27,25 @@ export const WIN = [
 ]
 
 const next = (page: Page) => page.locator('.dialogue-next')
-const live = (page: Page) => page.locator('#dialogue-line')
+// The live region is empty on the score card. This keeps its last text.
+const lastSaid = (page: Page) =>
+  page.evaluate(() => (window as unknown as { said?: string }).said ?? '')
 const choices = (page: Page) => page.locator('.choices button')
 
 /** Open the game, with reduced motion unless told otherwise. */
 export async function open(page: Page, reduced = true) {
   const reducedMotion = reduced ? 'reduce' : 'no-preference'
   await page.emulateMedia({ reducedMotion })
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      const text = document.getElementById('dialogue-line')?.textContent
+      if (text) (window as unknown as { said: string }).said = text
+    }).observe(document, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    })
+  })
   await page.goto('./')
 }
 
@@ -59,7 +71,7 @@ export async function readLines(page: Page): Promise<string[]> {
   await expect(any.first()).toBeVisible()
   for (;;) {
     // With reduced motion the last line ends the dialogue at once.
-    const text = (await live(page).textContent()) ?? ''
+    const text = await lastSaid(page)
     if (lines.at(-1) !== text) lines.push(text)
     if (await next(page).isHidden()) break
     await next(page).click()
