@@ -1,0 +1,206 @@
+/* The title, the character form and the score card. */
+.screen h2 {
+  margin-bottom: 0.6rem;
+}
+.screen p {
+  margin: 0 0 0.75rem;
+}
+.credit,
+.help {
+  color: var(--muted);
+}
+.play,
+.again {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+.play,
+.how {
+  margin: 0 0.5rem 0.75rem 0;
+}
+
+/* The form */
+.profile-form {
+  display: grid;
+  gap: 0.9rem;
+}
+.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field label:not(.option),
+.field legend {
+  display: block;
+  margin-bottom: 0.25rem;
+  padding: 0;
+  color: var(--gold);
+}
+.field input:not([type='radio']) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 3px solid var(--edge);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--text);
+  font: inherit;
+}
+.field input:not([type='radio']):focus {
+  border-color: var(--gold);
+}
+.option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 0.75rem 0.25rem 0;
+  padding: 0.25rem 0.5rem;
+  border: 3px solid transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.option input {
+  flex: none;
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 3px solid var(--edge);
+  border-radius: 50%;
+  background: var(--ink);
+}
+/* A gold center when selected. */
+.option input:checked {
+  border-color: var(--gold);
+  background: radial-gradient(var(--gold) 0 45%, var(--ink) 50%);
+}
+.option input:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+}
+.option:has(input:checked) {
+  border-color: var(--gold);
+}
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+}
+.error {
+  margin: 0.25rem 0 0;
+  color: var(--pink);
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--pink);
+}
+
+/* The looks: a grid of pictures at 2 times their size. */
+#field-look {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+}
+#field-look legend {
+  grid-column: 1 / -1;
+  float: left;
+  width: 100%;
+}
+#field-look .option {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  margin: 0;
+  background: var(--ink);
+  text-align: center;
+}
+/* The radio stays on the page, over the whole picture. It is invisible. */
+#field-look .option input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#field-look canvas {
+  height: 152px;
+  width: auto;
+  image-rendering: pixelated;
+}
+#field-look .option span {
+  font-size: 1.25rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 559px) {
+  #field-look canvas {
+    height: 114px;
+  }
+}
+
+/* The score card is a paper receipt. */
+.screen:has(.applicant) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px #d9d2b8, var(--shadow);
+}
+.screen:has(.applicant) h2,
+.screen:has(.applicant) h3 {
+  color: var(--ink);
+}
+.screen:has(.applicant) h2 {
+  text-align: center;
+}
+.applicant {
+  padding-bottom: 0.5rem;
+  border-bottom: 3px dashed var(--ink);
+}
+.rows,
+.achievements {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.rows li {
+  display: flex;
+  align-items: baseline;
+}
+.rows .label {
+  order: -1;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+/* Dots from the label to the points. */
+.rows .label::after {
+  content: '';
+  flex: 1;
+  min-width: 1rem;
+  margin: 0 0.4rem;
+  border-bottom: 3px dotted currentColor;
+}
+.rows .points {
+}
+.rows .missed {
+  color: #6b6478;
+}
+.total {
+  margin: 0.5rem 0 1rem;
+  padding-top: 0.5rem;
+  border-top: 4px double var(--ink);
+  font-size: 1.5em;
+  line-height: 1.2;
+}
+.achievements li {
+  margin-bottom: 0.25rem;
+}
+.achievements li::before {
+  content: '* ';
+}
