@@ -327,7 +327,7 @@ export function createHud(root: HTMLElement): Hud
   `set` runs. The live region says "You have $40" after a money change.
 - A "Motion" button sits in the top bar, with `aria-pressed`. Motion off
   also means that text appears at once.
-- The font is Pixelify Sans, at 1.125 rem or larger. The canvas is at
+- The font is Jersey 15, at 1.25 rem or larger. The canvas is at
   most 960 pixels wide and 45 percent of the window height, and it uses
   `image-rendering: pixelated`.
 - Buttons and radio buttons are at least 44 by 44 pixels, with
