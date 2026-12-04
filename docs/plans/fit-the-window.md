@@ -157,6 +157,6 @@ These points come from their reviews and were not in the approved text.
   "small window" limits are now 699 pixels wide and 560 pixels high. Two
   columns need 700 pixels, or a low window. The form has no stage in any
   one-column window.
-- In a wide window the left column is at the top, and the game text
-  starts at the top of the header, so that the dialogue box stays put
-  from line to line.
+- In a wide window the game text starts at the top of the header, so
+  that the dialogue box stays put from line to line. A margin above both
+  columns (`--top`) uses a part of the free height.

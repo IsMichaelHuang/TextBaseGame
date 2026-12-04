@@ -25,6 +25,8 @@
   ((min-width: 700px) or (max-height: 560px)) {
   .page {
     --room: 13rem;
+    /* Less in a narrow window, where the text needs the height. */
+    --top: clamp(0.5rem, calc((100vh - 36rem) / 2), 4vw);
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
@@ -35,6 +37,7 @@
     column-gap: 1rem;
     min-height: 100vh;
     min-height: 100dvh;
+    padding-top: var(--top);
   }
   main {
     display: contents;
@@ -59,6 +62,7 @@
   /* The title, the form and the score card are in the middle. */
   .page:has(.hud[hidden]) .text {
     align-self: center;
+    margin-top: calc(0.5rem - var(--top)); /* use the full height */
   }
 }
 
