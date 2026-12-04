@@ -1,0 +1,133 @@
+/* The parts that the animation and the sound added: the two buttons in
+   the header, the broken heart and the portrait in the dialogue box. */
+.toggles {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+/* A heart of 7 by 6 pixels, each pixel 3 CSS pixels. Two halves make it,
+   so that a hit can break it. */
+.heart {
+  position: relative;
+  width: 21px;
+  height: 18px;
+}
+.heart::before,
+.heart::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+}
+.heart::before {
+  clip-path: polygon(
+    14.29% 0, 42.86% 0, 42.86% 16.67%, 50% 16.67%, 50% 100%,
+    42.86% 100%, 42.86% 83.33%, 28.57% 83.33%, 28.57% 66.67%,
+    14.29% 66.67%, 14.29% 50%, 0 50%, 0 16.67%, 14.29% 16.67%
+  );
+}
+.heart::after {
+  clip-path: polygon(
+    57.14% 0, 85.71% 0, 85.71% 16.67%, 100% 16.67%, 100% 50%,
+    85.71% 50%, 85.71% 66.67%, 71.43% 66.67%, 71.43% 83.33%,
+    57.14% 83.33%, 57.14% 100%, 50% 100%, 50% 16.67%, 57.14% 16.67%
+  );
+}
+/* An empty heart is only an outline of 3 pixels, in the edge color: 4.3
+   to 1 on the panel. A hole in the one path makes it. */
+.heart.off:not(.break)::before {
+  background: var(--edge);
+  clip-path: path(evenodd,
+    'M3 0H9V3H12V0H18V3H21V9H18V12H15V15H12V18H9V15H6V12H3V9H0V3H3Z \
+     M3 3H9V6H12V3H18V9H15V12H12V15H9V12H6V9H3Z');
+}
+.heart.off:not(.break)::after {
+  display: none;
+}
+/* The halves move apart, fade, and close again in gray. */
+.heart.break::before {
+  animation: break-left 400ms ease-out;
+}
+.heart.break::after {
+  animation: break-right 400ms ease-out;
+}
+@keyframes break-left {
+  0% { transform: none; background: var(--red); opacity: 1; }
+  45% {
+    transform: translate(-5px, 1px) rotate(-14deg);
+    background: var(--red);
+    opacity: 0.6;
+  }
+  100% { transform: none; background: var(--line); opacity: 1; }
+}
+@keyframes break-right {
+  0% { transform: none; background: var(--red); opacity: 1; }
+  45% {
+    transform: translate(5px, 1px) rotate(14deg);
+    background: var(--red);
+    opacity: 0.6;
+  }
+  100% { transform: none; background: var(--line); opacity: 1; }
+}
+/* With motion off, a heart only changes its color. */
+.still .heart::before,
+.still .heart::after {
+  animation: none;
+}
+
+.dialogue {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.9rem;
+  align-items: start;
+}
+.dialogue > * {
+  grid-column: 2;
+}
+.dialogue-portrait {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  border: 3px solid var(--line);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.dialogue-portrait canvas {
+  display: block;
+  width: 84px; /* 3 CSS pixels for each pixel of the head */
+  height: 84px;
+  margin: 3px;
+  image-rendering: pixelated;
+}
+/* The narrator has no portrait. The text then uses the full width. */
+.dialogue-portrait[hidden] ~ * {
+  grid-column: 1 / -1;
+}
+.dialogue-next {
+  grid-column: 1 / -1;
+}
+@media (max-width: 559px) {
+  .toggles {
+    gap: 0.4rem;
+  }
+  .toggles button {
+    padding-inline: 0.5rem;
+  }
+  .dialogue-portrait canvas {
+    width: 56px;
+    height: 56px;
+  }
+}
+/* A wide and low window: the left column is narrow. */
+@media (min-width: 560px) and (max-height: 480px) {
+  .toggles {
+    gap: 0.4rem;
+  }
+  .toggles button {
+    padding-inline: 0.5rem;
+  }
+  .dialogue-portrait canvas {
+    width: 56px;
+    height: 56px;
+  }
+}

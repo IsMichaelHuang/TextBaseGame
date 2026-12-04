@@ -64,3 +64,30 @@ export function approvedBitmaps(): Map<string, Bitmap> {
     }),
   )
 }
+
+/** Runs the street of the approved sheet. It returns 320 by 180 colors. */
+export function approvedStreet(): string[] {
+  const html = readFileSync(SHEET, 'utf8')
+  const start = html.indexOf('function street')
+  const end = html.indexOf('const $=')
+  const outline = /OL\s*=\s*'(#[0-9a-fA-F]{6})'/.exec(html)
+  if (start < 0 || end < start || !outline) {
+    throw new Error('The street of the sheet was not found')
+  }
+  const grid = new Array<string>(320 * 180).fill('')
+  let color = ''
+  const g = {
+    set fillStyle(value: string) {
+      color = value.toLowerCase()
+    },
+    fillRect(x: number, y: number, w: number, h: number) {
+      for (let j = Math.max(0, y); j < Math.min(180, y + h); j++)
+        for (let i = Math.max(0, x); i < Math.min(320, x + w); i++)
+          grid[j * 320 + i] = color
+    },
+  }
+  const code = `const OL='${outline[1]}';${html.slice(start, end)}\n;street`
+  const street = runInNewContext(code) as (g: object) => void
+  street(g)
+  return grid
+}
