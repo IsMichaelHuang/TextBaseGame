@@ -6,6 +6,7 @@ import type { GameState, Profile, Speaker } from '../story/types.ts'
 import { createChoices } from './choices.ts'
 import { createDialogue } from './dialogue.ts'
 import { el } from './el.ts'
+import { keepFit } from './fit.ts'
 import { askProfile } from './form.ts'
 import { createHud } from './hud.ts'
 import { createMotion } from './motion.ts'
@@ -63,6 +64,7 @@ export function startApp(root: HTMLElement): void {
   const hudRoot = el('div', root, 'hud')
   const canvas = el('canvas', el('div', root, 'stage'))
   const text = el('div', root, 'text')
+  keepFit(text)
   const dialogueRoot = el('div', text, 'dialogue')
   const choicesRoot = el('div', text, 'choices')
   const screen = el('div', text, 'screen')
